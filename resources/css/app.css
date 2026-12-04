@@ -1,0 +1,83 @@
+@import 'tailwindcss';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@theme {
+    --font-sans: var(--font-dm-sans, 'DM Sans'), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: var(--font-outfit, 'Outfit'), ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-red: #b61c32;
+    --color-brand-wine: #5e0d20;
+    --color-bg: #fbf8f7;
+    --color-surface: #ffffff;
+    --color-tint: #f6e9ea;
+    --color-ink: #1f1416;
+    --color-text-2: #5b4a4d;
+    --color-muted: #6b5a5d;
+    --color-line: #eadfdf;
+    --color-line-strong: #d9c9cb;
+    --color-on-dark: #f3dadd;
+    --color-on-red: #fbe9eb;
+    --color-footer-text: #cdbfc1;
+    --color-whatsapp: #1fa855;
+    --color-whatsapp-hover: #178c46;
+    --color-status-ok: #5bd08a;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-bg font-sans text-ink antialiased;
+    }
+
+    section[id] {
+        scroll-margin-top: 70px;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .landing-eyebrow {
+        @apply text-sm font-semibold tracking-[0.08em] text-brand-red uppercase;
+    }
+
+    .landing-h2 {
+        @apply m-0 font-display text-[clamp(32px,4vw,48px)] leading-[1.08] font-semibold tracking-[-0.02em] text-balance;
+    }
+
+    .landing-h3 {
+        @apply m-0 font-display text-[clamp(26px,3vw,34px)] leading-[1.12] font-semibold text-ink text-balance;
+    }
+
+    .landing-lead {
+        @apply m-0 text-[17px] leading-[1.6] text-pretty text-text-2;
+    }
+
+    .landing-input {
+        @apply min-h-12 w-full rounded-xl border border-line-strong bg-white px-4 py-3.5 text-base font-normal text-ink outline-none placeholder:text-muted/70 focus:border-brand-red focus:shadow-[0_0_0_3px_#F6E9EA];
+    }
+
+    .landing-label {
+        @apply flex flex-col gap-2 text-sm font-semibold;
+    }
+
+    .landing-error {
+        @apply text-sm font-medium text-brand-red;
+    }
+
+    .no-scrollbar {
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+}

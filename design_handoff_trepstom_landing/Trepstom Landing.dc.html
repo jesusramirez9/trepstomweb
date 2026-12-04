@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+html{scroll-behavior:smooth}
+body{margin:0;background:#FBF8F7;color:#1F1416;font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#B61C32;text-decoration:none}
+a:hover{color:#5E0D20}
+*{box-sizing:border-box}
+input,select,textarea,button{font-family:inherit}
+</style>
+<script src="./image-slot.js"></script>
+<script src="https://www.google.com/recaptcha/api.js?render=explicit&hl=es" async defer></script>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column">
+
+<header style="position:sticky;top:0;z-index:20;background:rgba(251,248,247,0.92);backdrop-filter:blur(10px);border-bottom:1px solid #EADFDF">
+  <div style="max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+    <a href="#inicio" style="display:flex"><img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:30px;width:auto;display:block"></a>
+    <sc-if value="{{ isCompactNav }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:8px">
+        <a href="#contacto" style="background:#B61C32;color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px">Cotizar</a>
+        <button onClick="{{ toggleMenu }}" aria-label="Menú" style="cursor:pointer;width:44px;height:44px;border-radius:50%;border:1.5px solid #D9C9CB;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0">
+          <span style="{{ burgerTop }}"></span>
+          <span style="{{ burgerMid }}"></span>
+          <span style="{{ burgerBot }}"></span>
+        </button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+      <nav style="flex:1 1 100%;display:flex;flex-direction:column;padding:8px 0 12px">
+        <sc-for list="{{ mobileLinks }}" as="l" hint-placeholder-count="6">
+          <a href="{{ l.href }}" onClick="{{ closeMenu }}" style="color:#1F1416;font-family:'Outfit',sans-serif;font-size:22px;font-weight:500;padding:14px 0;border-bottom:1px solid #EADFDF">{{ l.label }}</a>
+        </sc-for>
+      </nav>
+    </sc-if>
+    <sc-if value="{{ isFullNav }}" hint-placeholder-val="{{ true }}">
+    <nav style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;font-size:15px;font-weight:500">
+      <a href="#servicios" style="color:#1F1416">Servicios</a>
+      <a href="#como-funciona" style="color:#1F1416">Cómo funciona</a>
+      <a href="#beneficios" style="color:#1F1416">Beneficios</a>
+      <a href="#calculadora" style="color:#1F1416">Calcula tu ahorro</a>
+      <sc-if value="{{ showPricing }}" hint-placeholder-val="{{ true }}"><a href="#planes" style="color:#1F1416">Planes</a></sc-if>
+      <a href="#faq" style="color:#1F1416">Preguntas</a>
+      <a href="#contacto" style="background:#B61C32;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600" style-hover="background:#5E0D20;color:#fff">Cotizar proyecto</a>
+    </nav>
+    </sc-if>
+  </div>
+</header>
+
+<sc-if value="{{ heroLight }}" hint-placeholder-val="{{ true }}">
+<section id="inicio" data-screen-label="Hero" style="padding:clamp(40px,8vw,88px) clamp(18px,5vw,24px) clamp(56px,9vw,96px)">
+  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:clamp(36px,6vw,64px);align-items:center">
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <div style="display:inline-flex;align-self:flex-start;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:#F6E9EA;color:#5E0D20;font-size:14px;font-weight:600">
+        <span style="width:8px;height:8px;border-radius:50%;background:#B61C32"></span>Consultora de software y automatización
+      </div>
+      <h1 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(40px,5.6vw,68px);line-height:1.04;letter-spacing:-0.02em;color:#1F1416;text-wrap:balance">Automatizamos lo que hoy te quita <span style="color:#B61C32">horas</span> en tu negocio.</h1>
+      <p style="margin:0;font-size:19px;line-height:1.6;color:#5B4A4D;max-width:540px;text-wrap:pretty">Creamos software a la medida para gimnasios, reposterías, veterinarias, tiendas en línea y cualquier empresa con tareas repetitivas. Tú te enfocas en tus clientes; nosotros en que todo funcione solo.</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <a href="#contacto" style="flex:1 1 220px;max-width:max-content;min-width:min(100%,220px);text-align:center;background:#B61C32;color:#fff;padding:16px 28px;border-radius:999px;font-weight:600;font-size:16px" style-hover="background:#5E0D20;color:#fff">Solicitar cotización gratis</a>
+        <a href="#como-funciona" style="flex:1 1 200px;max-width:max-content;min-width:min(100%,200px);text-align:center;color:#1F1416;padding:16px 24px;border-radius:999px;font-weight:600;font-size:16px;border:1.5px solid #D9C9CB" style-hover="border-color:#B61C32;color:#B61C32">Ver cómo trabajamos</a>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:8px">
+        <sc-for list="{{ niches }}" as="n" hint-placeholder-count="6">
+          <span style="font-size:13px;font-weight:500;color:#6B5A5D;padding:6px 12px;border:1px solid #EADFDF;border-radius:999px;background:#fff">{{ n.name }}</span>
+        </sc-for>
+      </div>
+    </div>
+    <div style="position:relative;background:#5E0D20;border-radius:28px;padding:clamp(22px,5vw,36px);display:flex;flex-direction:column;gap:14px;overflow:hidden">
+      <div style="position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;border:2px solid rgba(255,255,255,0.12)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;color:#F3DADD;font-size:13px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;position:relative"><span>Flujo automático · {{ slide.name }}</span><span style="display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:#5BD08A"></span>Activo</span></div>
+      <sc-for list="{{ slide.flow }}" as="f" hint-placeholder-count="4">
+        <div style="position:relative;background:#fff;border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center">
+          <span style="width:36px;height:36px;border-radius:10px;background:#F6E9EA;color:#B61C32;font-family:'Outfit',sans-serif;font-weight:600;display:flex;align-items:center;justify-content:center;font-size:15px">{{ f.n }}</span>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:15px;color:#1F1416">{{ f.title }}</span><span style="font-size:13px;color:#6B5A5D">{{ f.detail }}</span></div>
+          <span style="font-size:12px;color:#6B5A5D;font-variant-numeric:tabular-nums">{{ f.time }}</span>
+        </div>
+      </sc-for>
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:baseline;color:#fff;padding-top:10px;border-top:1px solid rgba(255,255,255,0.15);margin-top:6px">
+        <span style="font-size:14px;color:#F3DADD">Tiempo manual ahorrado esta semana</span>
+        <span style="font-family:'Outfit',sans-serif;font-size:30px;font-weight:600">{{ slide.saved }}</span>
+      </div>
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div style="display:flex;gap:8px;align-items:center">
+          <sc-for list="{{ slideDots }}" as="d" hint-placeholder-count="5">
+            <button onClick="{{ d.go }}" aria-label="{{ d.name }}" title="{{ d.name }}" style="{{ d.style }}"></button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{ prevSlide }}" aria-label="Anterior" style="cursor:pointer;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.35);background:transparent;color:#fff;font-size:18px;line-height:1" style-hover="background:rgba(255,255,255,0.12)">‹</button>
+          <button onClick="{{ nextSlide }}" aria-label="Siguiente" style="cursor:pointer;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.35);background:transparent;color:#fff;font-size:18px;line-height:1" style-hover="background:rgba(255,255,255,0.12)">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ heroDark }}" hint-placeholder-val="{{ false }}">
+<section id="inicio" data-screen-label="Hero" style="padding:clamp(64px,10vw,104px) clamp(18px,5vw,24px) clamp(72px,11vw,112px);background:#5E0D20;color:#fff;position:relative;overflow:hidden">
+  <div style="position:absolute;right:-160px;top:-120px;width:560px;height:560px;border-radius:50%;border:3px solid rgba(255,255,255,0.08)"></div>
+  <div style="position:relative;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px">
+    <span style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#F3DADD">Consultora de software y automatización</span>
+    <h1 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(40px,6.4vw,80px);line-height:1.02;letter-spacing:-0.025em;text-wrap:balance">Automatizamos lo que hoy te quita horas en tu negocio.</h1>
+    <p style="margin:0;font-size:19px;line-height:1.6;color:#F3DADD;max-width:640px;text-wrap:pretty">Creamos software a la medida para gimnasios, reposterías, veterinarias, tiendas en línea y cualquier empresa con tareas repetitivas. Tú te enfocas en tus clientes; nosotros en que todo funcione solo.</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center">
+      <a href="#contacto" style="background:#fff;color:#5E0D20;padding:16px 28px;border-radius:999px;font-weight:600;font-size:16px" style-hover="background:#F6E9EA;color:#5E0D20">Solicitar cotización gratis</a>
+      <a href="#como-funciona" style="color:#fff;padding:16px 24px;border-radius:999px;font-weight:600;font-size:16px;border:1.5px solid rgba(255,255,255,0.4)" style-hover="border-color:#fff;color:#fff">Ver cómo trabajamos</a>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<section id="servicios" data-screen-label="Servicios" style="padding:clamp(56px,10vw,96px) clamp(18px,5vw,24px);background:#fff;border-top:1px solid #EADFDF">
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 64px;align-items:end">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <span style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Servicios</span>
+        <h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-0.02em;text-wrap:balance">Soluciones pensadas para tu rubro</h2>
+      </div>
+      <p style="margin:0;font-size:17px;line-height:1.6;color:#5B4A4D;text-wrap:pretty">Cada negocio tiene su forma de trabajar. Partimos de tus procesos reales y construimos la herramienta que los resuelve, sin plantillas genéricas.</p>
+    </div>
+    <div style="{{ servicesGrid }}">
+      <sc-for list="{{ niches }}" as="n" hint-placeholder-count="6">
+        <div style="scroll-snap-align:start;display:flex;flex-direction:column;gap:16px;padding:28px;border:1px solid #EADFDF;border-radius:20px;background:#FBF8F7" style-hover="border-color:#B61C32;background:#fff">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;color:#B61C32;letter-spacing:0.06em">{{ n.code }}</span>
+            <span style="width:10px;height:10px;border-radius:50%;border:2px solid #B61C32"></span>
+          </div>
+          <h3 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:23px;color:#1F1416">{{ n.name }}</h3>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#5B4A4D;text-wrap:pretty">{{ n.desc }}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px">
+            <sc-for list="{{ n.tags }}" as="t" hint-placeholder-count="3">
+              <span style="font-size:12.5px;font-weight:500;color:#5E0D20;background:#F6E9EA;padding:5px 10px;border-radius:999px">{{ t }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:32px;padding:clamp(22px,5vw,40px);border-radius:24px;border:1px solid #EADFDF;background:#FBF8F7">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px 56px;align-items:end">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;color:#B61C32;letter-spacing:0.06em">CONSULTORÍA Y MEJORA CONTINUA</span>
+          <h3 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.12;color:#1F1416;text-wrap:balance">¿Ya tienes un sistema? Lo revisamos y lo hacemos mejor</h3>
+        </div>
+        <p style="margin:0;font-size:16px;line-height:1.6;color:#5B4A4D;text-wrap:pretty">No siempre hace falta empezar de cero. Analizamos cómo trabajas hoy y te decimos qué conviene mejorar, conectar o reemplazar.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px">
+        <sc-for list="{{ consult }}" as="c" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:10px;padding:22px;background:#fff;border-radius:16px;border:1px solid #EADFDF">
+            <span style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;color:#B61C32">{{ c.n }}</span>
+            <span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:18px;color:#1F1416">{{ c.title }}</span>
+            <span style="font-size:14.5px;line-height:1.55;color:#5B4A4D;text-wrap:pretty">{{ c.desc }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <a href="#contacto" style="align-self:flex-start;color:#B61C32;font-weight:600;font-size:15px;border-bottom:1.5px solid #B61C32;padding-bottom:2px">Solicitar una revisión de mis procesos</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:32px 56px;align-items:center;padding:clamp(22px,5vw,40px);border-radius:24px;background:#F6E9EA">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <span style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;color:#B61C32;letter-spacing:0.06em">INCLUIDO EN TU PROYECTO</span>
+        <h3 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.12;color:#1F1416;text-wrap:balance">Nosotros administramos tu dominio y hosting</h3>
+        <p style="margin:0;font-size:16px;line-height:1.6;color:#5B4A4D;text-wrap:pretty">Olvídate de renovaciones, servidores y configuraciones técnicas. Registramos tu dominio, alojamos tu sistema y nos encargamos de que esté siempre en línea.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px">
+        <sc-for list="{{ hosting }}" as="h" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:6px;padding:18px 20px;background:#fff;border-radius:16px">
+            <span style="font-weight:600;font-size:16px;color:#1F1416">{{ h.title }}</span>
+            <span style="font-size:14px;line-height:1.5;color:#5B4A4D">{{ h.desc }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como-funciona" data-screen-label="Cómo funciona" style="padding:clamp(56px,10vw,96px) clamp(18px,5vw,24px)">
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
+    <div style="display:flex;flex-direction:column;gap:14px;max-width:680px">
+      <span style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Cómo funciona</span>
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-0.02em;text-wrap:balance">De la idea a tu sistema funcionando, en cuatro pasos</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0;border-top:2px solid #1F1416">
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+        <div style="display:flex;flex-direction:column;gap:14px;padding:28px 28px 28px 0;border-bottom:1px solid #EADFDF">
+          <span style="font-family:'Outfit',sans-serif;font-size:56px;font-weight:500;line-height:1;color:#B61C32">{{ s.n }}</span>
+          <h3 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:21px">{{ s.title }}</h3>
+          <p style="margin:0;font-size:15px;line-height:1.6;color:#5B4A4D;text-wrap:pretty">{{ s.desc }}</p>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="beneficios" data-screen-label="Beneficios" style="padding:clamp(56px,10vw,96px) clamp(18px,5vw,24px);background:#5E0D20;color:#fff">
+  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:56px;align-items:start">
+    <div style="{{ benefitsAside }}">
+      <span style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#F3DADD">Beneficios</span>
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-0.02em;text-wrap:balance">Menos trabajo repetitivo, más tiempo para crecer</h2>
+      <p style="margin:0;font-size:17px;line-height:1.6;color:#F3DADD;text-wrap:pretty">Automatizar no es reemplazar a tu equipo: es quitarle las tareas que nadie quiere hacer para que se dedique a lo que sí importa.</p>
+      <div style="width:100%;aspect-ratio:16/10;margin-top:8px">
+        <image-slot id="foto-equipo-cliente" shape="rounded" radius="20" placeholder="Arrastra aquí la foto del equipo con un cliente (imagen IA provisional)"></image-slot>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <sc-for list="{{ benefits }}" as="b" hint-placeholder-count="5">
+        <div style="display:grid;grid-template-columns:44px 1fr;gap:18px;padding:26px 0;border-bottom:1px solid rgba(255,255,255,0.16)">
+          <span style="width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:600;font-size:15px">{{ b.n }}</span>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <h3 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:21px">{{ b.title }}</h3>
+            <p style="margin:0;font-size:15.5px;line-height:1.6;color:#F3DADD;text-wrap:pretty">{{ b.desc }}</p>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="calculadora" data-screen-label="Calculadora" style="padding:clamp(56px,10vw,96px) clamp(18px,5vw,24px);background:#fff;border-bottom:1px solid #EADFDF">
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+    <div style="display:flex;flex-direction:column;gap:14px;max-width:720px">
+      <span style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Calculadora de ahorro</span>
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-0.02em;text-wrap:balance">¿Cuánto tiempo y dinero estás perdiendo en tareas manuales?</h2>
+      <p style="margin:0;font-size:17px;line-height:1.6;color:#5B4A4D;text-wrap:pretty">Mueve los controles según tu negocio. Calculamos con un supuesto conservador: que el 60 % de ese trabajo se puede automatizar.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px;align-items:stretch">
+      <div style="display:flex;flex-direction:column;gap:32px;padding:clamp(22px,5vw,36px);border-radius:24px;background:#FBF8F7;border:1px solid #EADFDF">
+        <label style="display:flex;flex-direction:column;gap:12px">
+          <span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:600">Personas que hacen tareas repetitivas<span style="font-family:'Outfit',sans-serif;font-size:24px;color:#B61C32">{{ calc.people }}</span></span>
+          <input type="range" min="1" max="20" value="{{ calc.people }}" onChange="{{ setPeople }}" style="accent-color:#B61C32;width:100%">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:12px">
+          <span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:600">Horas por persona a la semana<span style="font-family:'Outfit',sans-serif;font-size:24px;color:#B61C32">{{ calc.hours }} h</span></span>
+          <input type="range" min="1" max="40" value="{{ calc.hours }}" onChange="{{ setHours }}" style="accent-color:#B61C32;width:100%">
+          <span style="font-size:13px;color:#6B5A5D">Pedidos, cobros, inventario, citas, reportes, copiar datos a Excel…</span>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:12px">
+          <span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px;font-weight:600">Costo por hora de trabajo<span style="font-family:'Outfit',sans-serif;font-size:24px;color:#B61C32">S/ {{ calc.rate }}</span></span>
+          <input type="range" min="5" max="80" step="1" value="{{ calc.rate }}" onChange="{{ setRate }}" style="accent-color:#B61C32;width:100%">
+        </label>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:24px;padding:clamp(22px,5vw,36px);border-radius:24px;background:#5E0D20;color:#fff">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:14px;color:#F3DADD">Horas que podrías recuperar al mes</span>
+          <span style="font-family:'Outfit',sans-serif;font-size:clamp(48px,6vw,72px);font-weight:600;line-height:1">{{ calc.hoursMonth }} h</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.16)">
+          <span style="font-size:14px;color:#F3DADD">Ahorro estimado al año</span>
+          <sc-if value="{{ calcUnlocked }}" hint-placeholder-val="{{ false }}">
+            <span style="font-family:'Outfit',sans-serif;font-size:44px;font-weight:600;line-height:1.1">S/ {{ calc.moneyYear }}</span>
+            <span style="font-size:15px;line-height:1.6;color:#F3DADD;text-wrap:pretty">Te enviamos a {{ calc.email }} un informe con las tareas que conviene automatizar primero.</span>
+          </sc-if>
+          <sc-if value="{{ calcLocked }}" hint-placeholder-val="{{ true }}">
+            <span style="font-family:'Outfit',sans-serif;font-size:44px;font-weight:600;line-height:1.1;filter:blur(10px);user-select:none" aria-hidden="true">S/ {{ calc.moneyYear }}</span>
+            <form onSubmit="{{ unlockCalc }}" style="display:flex;flex-direction:column;gap:12px;padding-top:8px">
+              <span style="font-size:15px;line-height:1.5;color:#F3DADD">Déjanos tu correo para ver tu ahorro en soles y recibir el informe detallado.</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input required type="email" placeholder="tu@correo.com" value="{{ calc.email }}" onChange="{{ setCalcEmail }}" style="flex:1 1 200px;min-width:0;padding:14px 16px;border-radius:999px;border:none;font-size:16px;outline:none;color:#1F1416">
+                <button type="submit" style="cursor:pointer;border:none;background:#fff;color:#5E0D20;padding:14px 22px;border-radius:999px;font-weight:600;font-size:15px" style-hover="background:#F6E9EA">Ver mi ahorro</button>
+              </div>
+            </form>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<sc-if value="{{ showPricing }}" hint-placeholder-val="{{ true }}">
+<section id="planes" data-screen-label="Planes" style="padding:clamp(56px,10vw,96px) clamp(18px,5vw,24px)">
+  <div style="max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 64px;align-items:end">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <span style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Planes</span>
+        <h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-0.02em;text-wrap:balance">Precios claros desde el inicio</h2>
+      </div>
+      <p style="margin:0;font-size:17px;line-height:1.6;color:#5B4A4D;text-wrap:pretty">Cada proyecto se cotiza según su alcance. Estos son los puntos de partida para que tengas una referencia.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:stretch">
+      <sc-for list="{{ plans }}" as="p" hint-placeholder-count="3">
+        <div style="{{ p.cardStyle }}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:28px">
+            <span style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">{{ p.name }}</span>
+            <sc-if value="{{ p.featured }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;background:#fff;color:#B61C32;padding:5px 10px;border-radius:999px">Más pedido</span></sc-if>
+          </div>
+          <p style="{{ p.descStyle }}">{{ p.desc }}</p>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <span style="{{ p.mutedStyle }}">desde</span>
+            <span style="font-family:'Outfit',sans-serif;font-size:44px;font-weight:600;line-height:1.05">{{ p.price }}</span>
+            <span style="{{ p.mutedStyle }}">{{ p.note }}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;padding-top:20px;border-top:1px solid rgba(140,110,115,0.3)">
+            <sc-for list="{{ p.items }}" as="it" hint-placeholder-count="4">
+              <span style="display:flex;gap:10px;align-items:baseline;font-size:15px;line-height:1.45"><span style="{{ p.dotStyle }}"></span>{{ it }}</span>
+            </sc-for>
+          </div>
+          <a href="#contacto" onClick="{{ p.pick }}" style="{{ p.btnStyle }}">Cotizar este plan</a>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin:0;font-size:14px;color:#6B5A5D;text-align:center">Precios en soles, incluyen IGV. Dominio y hosting se renuevan con un pago anual.</p>
+  </div>
+</section>
+</sc-if>
+
+<section id="faq" data-screen-label="Preguntas frecuentes" style="padding:clamp(56px,10vw,96px) clamp(18px,5vw,24px)">
+  <div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+    <div style="display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center">
+      <span style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Preguntas frecuentes</span>
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-0.02em">Lo que suelen preguntarnos</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;border-top:1px solid #EADFDF">
+      <sc-for list="{{ faqs }}" as="q" hint-placeholder-count="6">
+        <div style="border-bottom:1px solid #EADFDF">
+          <button onClick="{{ q.toggle }}" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;justify-content:space-between;align-items:center;gap:24px;padding:24px 0;font-family:'Outfit',sans-serif;font-size:clamp(17px,2.4vw,20px);font-weight:500;color:#1F1416;text-align:left" style-hover="color:#B61C32">
+            <span>{{ q.q }}</span>
+            <span style="flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid #D9C9CB;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;color:#B61C32">{{ q.icon }}</span>
+          </button>
+          <sc-if value="{{ q.open }}" hint-placeholder-val="{{ false }}">
+            <p style="margin:0;padding:0 clamp(0px,6vw,56px) 26px 0;font-size:16px;line-height:1.65;color:#5B4A4D;text-wrap:pretty">{{ q.a }}</p>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" data-screen-label="Contacto" style="padding:clamp(56px,10vw,96px) clamp(18px,5vw,24px);background:#fff;border-top:1px solid #EADFDF">
+  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:56px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <span style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Cotiza tu proyecto</span>
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1.08;letter-spacing:-0.02em;text-wrap:balance">Cuéntanos qué te quita tiempo y te decimos cómo automatizarlo</h2>
+      <p style="margin:0;font-size:17px;line-height:1.6;color:#5B4A4D;text-wrap:pretty">La primera reunión de diagnóstico es gratis. Te respondemos en menos de 24 horas hábiles con los siguientes pasos.</p>
+      <div style="display:flex;flex-direction:column;gap:12px;padding-top:12px;font-size:16px">
+        <a href="mailto:atencion@trepstom.com" style="font-weight:600">atencion@trepstom.com</a>
+        <a href="https://wa.me/51998905385" target="_blank" rel="noopener" style="font-weight:600">WhatsApp: +51 998 905 385</a>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:999px;background:#F6E9EA">
+      <button onClick="{{ tabAgendar }}" style="{{ tabAgendarStyle }}">Agendar diagnóstico</button>
+      <button onClick="{{ tabMensaje }}" style="{{ tabMensajeStyle }}">Enviar mensaje</button>
+    </div>
+
+    <sc-if value="{{ showBooking }}" hint-placeholder-val="{{ true }}">
+    <form onSubmit="{{ book }}" style="display:flex;flex-direction:column;gap:22px;padding:clamp(22px,5vw,36px);border-radius:24px;background:#FBF8F7;border:1px solid #EADFDF">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">Diagnóstico gratuito · 30 min</span>
+        <span style="font-size:14px;color:#6B5A5D">Videollamada o llamada por WhatsApp. Hora de Lima (GMT-5).</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:14px;font-weight:600">Elige un día</span>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="10">
+            <button type="button" onClick="{{ d.pick }}" style="{{ d.style }}">
+              <span style="font-size:12px;text-transform:uppercase;letter-spacing:0.04em;opacity:0.8">{{ d.dow }}</span>
+              <span style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:600;line-height:1.1">{{ d.num }}</span>
+              <span style="font-size:12px;opacity:0.8">{{ d.mon }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:14px;font-weight:600">Elige una hora</span>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px">
+          <sc-for list="{{ times }}" as="t" hint-placeholder-count="6">
+            <button type="button" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px">
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">Nombre
+          <input required placeholder="Tu nombre" style="padding:14px 16px;border-radius:12px;border:1px solid #D9C9CB;background:#fff;font-size:16px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32;box-shadow:0 0 0 3px #F6E9EA">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">WhatsApp o correo
+          <input required placeholder="Para enviarte el enlace" style="padding:14px 16px;border-radius:12px;border:1px solid #D9C9CB;background:#fff;font-size:16px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32;box-shadow:0 0 0 3px #F6E9EA">
+        </label>
+      </div>
+      <sc-if value="{{ bookingError }}" hint-placeholder-val="{{ false }}">
+        <span style="font-size:14px;color:#B61C32;font-weight:500">Elige un día y una hora para reservar.</span>
+      </sc-if>
+      <button type="submit" style="cursor:pointer;border:none;background:#B61C32;color:#fff;padding:17px 28px;border-radius:999px;font-weight:600;font-size:16px" style-hover="background:#5E0D20">{{ bookLabel }}</button>
+    </form>
+    </sc-if>
+    <sc-if value="{{ showBooked }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:16px;padding:clamp(32px,6vw,48px) clamp(22px,5vw,36px);border-radius:24px;background:#5E0D20;color:#fff">
+        <span style="width:48px;height:48px;border-radius:50%;background:#fff;color:#B61C32;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700">✓</span>
+        <h3 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:30px">Reunión reservada</h3>
+        <p style="margin:0;font-size:16px;line-height:1.6;color:#F3DADD">{{ bookedText }} Te enviaremos el enlace y un recordatorio.</p>
+        <button onClick="{{ resetBooking }}" style="all:unset;cursor:pointer;align-self:flex-start;font-weight:600;border-bottom:1.5px solid #fff;padding-bottom:2px">Cambiar fecha</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ notSent }}" hint-placeholder-val="{{ false }}">
+    <form onSubmit="{{ submit }}" style="display:flex;flex-direction:column;gap:18px;padding:clamp(22px,5vw,36px);border-radius:24px;background:#FBF8F7;border:1px solid #EADFDF">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px">
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">Nombre
+          <input required name="nombre" placeholder="Tu nombre" style="padding:14px 16px;border-radius:12px;border:1px solid #D9C9CB;background:#fff;font-size:16px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32;box-shadow:0 0 0 3px #F6E9EA">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">Empresa
+          <input name="empresa" placeholder="Nombre del negocio" style="padding:14px 16px;border-radius:12px;border:1px solid #D9C9CB;background:#fff;font-size:16px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32;box-shadow:0 0 0 3px #F6E9EA">
+        </label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px">
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">Correo
+          <input required type="email" name="email" placeholder="tu@correo.com" style="padding:14px 16px;border-radius:12px;border:1px solid #D9C9CB;background:#fff;font-size:16px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32;box-shadow:0 0 0 3px #F6E9EA">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">Teléfono / WhatsApp
+          <input name="telefono" placeholder="Opcional" style="padding:14px 16px;border-radius:12px;border:1px solid #D9C9CB;background:#fff;font-size:16px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32;box-shadow:0 0 0 3px #F6E9EA">
+        </label>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:14px;font-weight:600">¿A qué se dedica tu negocio?</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ rubros }}" as="r" hint-placeholder-count="7">
+            <button type="button" onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.name }}</button>
+          </sc-for>
+        </div>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:600">¿Qué proceso te gustaría automatizar?
+        <textarea name="mensaje" rows="4" placeholder="Ej.: llevo las membresías del gimnasio en Excel y los cobros los reviso a mano" style="padding:14px 16px;border-radius:12px;border:1px solid #D9C9CB;background:#fff;font-size:16px;font-weight:400;outline:none;resize:vertical;color:#1F1416;line-height:1.5" style-focus="border-color:#B61C32;box-shadow:0 0 0 3px #F6E9EA"></textarea>
+      </label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div ref="{{ captchaRef }}" style="min-height:78px"></div>
+        <sc-if value="{{ captchaError }}" hint-placeholder-val="{{ false }}">
+          <span style="font-size:14px;color:#B61C32;font-weight:500">Confirma que no eres un robot para enviar el formulario.</span>
+        </sc-if>
+      </div>
+      <button type="submit" style="margin-top:4px;cursor:pointer;border:none;background:#B61C32;color:#fff;padding:17px 28px;border-radius:999px;font-weight:600;font-size:16px" style-hover="background:#5E0D20">Enviar solicitud</button>
+      <span style="font-size:13px;color:#6B5A5D;text-align:center">Sin compromiso. No compartimos tus datos.</span>
+    </form>
+    </sc-if>
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:16px;padding:clamp(32px,6vw,48px) clamp(22px,5vw,36px);border-radius:24px;background:#5E0D20;color:#fff">
+        <span style="width:48px;height:48px;border-radius:50%;background:#fff;color:#B61C32;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700">✓</span>
+        <h3 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:30px">¡Gracias! Recibimos tu solicitud.</h3>
+        <p style="margin:0;font-size:16px;line-height:1.6;color:#F3DADD">Te escribiremos en menos de 24 horas hábiles para agendar tu diagnóstico gratuito.</p>
+        <button onClick="{{ reset }}" style="all:unset;cursor:pointer;align-self:flex-start;font-weight:600;border-bottom:1.5px solid #fff;padding-bottom:2px">Enviar otra solicitud</button>
+      </div>
+    </sc-if>
+    </div>
+  </div>
+</section>
+
+<footer style="background:#1F1416;color:#CDBFC1;padding:48px clamp(18px,5vw,24px) 120px">
+  <div style="max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap">
+    <img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:28px;width:auto;filter:brightness(0) invert(1)">
+    <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:14px">
+      <a href="#servicios" style="color:#CDBFC1">Servicios</a>
+      <a href="#como-funciona" style="color:#CDBFC1">Cómo funciona</a>
+      <a href="#contacto" style="color:#CDBFC1">Contacto</a>
+    </div>
+    <span style="font-size:14px">© 2026 Trepstom</span>
+  </div>
+</footer>
+<sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(251,248,247,0.96);backdrop-filter:blur(10px);border-top:1px solid #EADFDF">
+  <a href="https://wa.me/51998905385?text=Hola%20Trepstom%2C%20quiero%20automatizar%20mi%20negocio" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:#1FA855;color:#fff;font-weight:600;font-size:15px">WhatsApp</a>
+  <a href="#contacto" onClick="{{ tabAgendar }}" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:#B61C32;color:#fff;font-weight:600;font-size:15px">Agendar gratis</a>
+</div>
+</sc-if>
+<sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+<a href="https://wa.me/51998905385?text=Hola%20Trepstom%2C%20quiero%20automatizar%20mi%20negocio" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp" style="position:fixed;right:24px;bottom:24px;z-index:30;display:flex;align-items:center;gap:10px;padding:14px 20px 14px 14px;border-radius:999px;background:#1FA855;color:#fff;font-weight:600;font-size:15px;box-shadow:0 10px 30px rgba(31,20,22,0.25)" style-hover="background:#178C46;color:#fff">
+  <span style="width:30px;height:30px;border-radius:50%;background:#fff;color:#1FA855;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px">WA</span>
+  ¿Hablamos?
+</a>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;heroStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Claro&quot;,&quot;Vino&quot;],&quot;default&quot;:&quot;Claro&quot;,&quot;tsType&quot;:&quot;'Claro' | 'Vino'&quot;},&quot;showPricing&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Secciones&quot;},&quot;recaptchaSiteKey&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Formulario&quot;}}">
+class Component extends DCLogic {
+  state = { openFaq: 0, rubro: null, sent: false, slide: 0, captchaError: false,
+    people: 3, hours: 10, rate: 15, calcEmail: '', calcUnlocked: false,
+    tab: 'agendar', day: null, time: null, booked: false, bookingError: false };
+  plans = [
+    { name: 'Presencia web', desc: 'Para negocios que necesitan aparecer en Google y recibir contactos.', price: 'S/ 500', note: 'pago único', items: ['Web o landing page a medida', 'Formulario y botón de WhatsApp', 'Diseño adaptado a celulares', 'Configuración de dominio y hosting'], rubro: 'Otro' },
+    { name: 'Sistema de gestión', desc: 'Para gimnasios, veterinarias, reposterías y negocios con procesos diarios.', price: 'S/ 1,200', note: 'pago único', items: ['Clientes, citas o membresías', 'Cobros y recordatorios automáticos', 'Inventario y reportes', 'Capacitación a tu equipo'], featured: true, rubro: 'Gimnasio' },
+    { name: 'Tienda en línea', desc: 'Para vender tus productos las 24 horas con pagos y envíos integrados.', price: 'S/ 2,300', note: 'pago único', items: ['Catálogo y carrito de compras', 'Pasarela de pagos', 'Inventario sincronizado', 'Notificaciones de pedido y envío'], rubro: 'E-commerce' }
+  ];
+  timesList = ['09:00', '10:00', '11:00', '15:00', '16:00', '17:00'];
+  makeDays() {
+    const out = []; const d = new Date(); d.setHours(12, 0, 0, 0);
+    while (out.length < 10) { d.setDate(d.getDate() + 1); const w = d.getDay(); if (w !== 0 && w !== 6) out.push(new Date(d)); }
+    return out;
+  }
+  slides = [
+    { name: 'Repostería', saved: '11 h', flow: [
+      { n: '1', title: 'Pedido recibido por WhatsApp', detail: 'Torta 2 pisos · entrega sábado', time: '09:12' },
+      { n: '2', title: 'Cotización enviada al cliente', detail: 'Generada con precios vigentes', time: '09:12' },
+      { n: '3', title: 'Pago confirmado', detail: 'Anticipo del 50 %', time: '09:40' },
+      { n: '4', title: 'Orden en producción', detail: 'Insumos descontados del inventario', time: '09:40' } ] },
+    { name: 'Gimnasio', saved: '9 h', flow: [
+      { n: '1', title: 'Membresía por vencer', detail: '24 socios vencen en 3 días', time: '07:00' },
+      { n: '2', title: 'Recordatorio enviado', detail: 'Mensaje con enlace de pago', time: '07:01' },
+      { n: '3', title: 'Renovación pagada', detail: 'Plan trimestral · 18 socios', time: '10:25' },
+      { n: '4', title: 'Acceso actualizado', detail: 'Control de ingreso sincronizado', time: '10:25' } ] },
+    { name: 'Veterinaria', saved: '8 h', flow: [
+      { n: '1', title: 'Cita agendada en línea', detail: 'Luna · control anual', time: '08:30' },
+      { n: '2', title: 'Confirmación al dueño', detail: 'Recordatorio un día antes', time: '08:30' },
+      { n: '3', title: 'Historial clínico actualizado', detail: 'Peso, diagnóstico y receta', time: '16:10' },
+      { n: '4', title: 'Próxima vacuna programada', detail: 'Aviso automático en 11 meses', time: '16:11' } ] },
+    { name: 'Contabilidad', saved: '14 h', flow: [
+      { n: '1', title: 'Venta registrada', detail: 'Comprobante electrónico emitido', time: '11:02' },
+      { n: '2', title: 'Gasto clasificado', detail: 'Factura de proveedor leída', time: '12:15' },
+      { n: '3', title: 'Libros actualizados', detail: 'Ventas y compras del mes', time: '12:16' },
+      { n: '4', title: 'Reporte mensual listo', detail: 'IGV y resultados del periodo', time: '18:00' } ] },
+    { name: 'E-commerce', saved: '12 h', flow: [
+      { n: '1', title: 'Compra en la tienda', detail: '3 productos · pago con tarjeta', time: '21:47' },
+      { n: '2', title: 'Stock descontado', detail: 'Inventario sincronizado', time: '21:47' },
+      { n: '3', title: 'Guía de envío generada', detail: 'Courier asignado', time: '21:48' },
+      { n: '4', title: 'Cliente notificado', detail: 'Correo con número de seguimiento', time: '21:48' } ] }
+  ];
+  consult = [
+    { n: '01', title: 'Revisamos tus procesos', desc: 'Vemos cómo trabaja tu equipo día a día y detectamos dónde se pierde tiempo.' },
+    { n: '02', title: 'Probamos tus sistemas', desc: 'Evaluamos el software que ya usas: errores, lentitud y funciones que faltan.' },
+    { n: '03', title: 'Mejoramos lo que tienes', desc: 'Corregimos y optimizamos tus herramientas actuales sin empezar de cero.' },
+    { n: '04', title: 'Proponemos nuevas soluciones', desc: 'Te recomendamos alternativas más eficientes y te ayudamos a implementarlas.' }
+  ];
+  hosting = [
+    { title: 'Dominio', desc: 'Registro y renovación de tu .com o .pe a nombre de tu negocio.' },
+    { title: 'Hosting', desc: 'Servidor seguro con certificado SSL y copias de seguridad.' },
+    { title: 'Monitoreo', desc: 'Vigilamos que tu web y tu sistema estén siempre en línea.' },
+    { title: 'Pago anual', desc: 'Un solo pago al año, con IGV incluido. Sin sorpresas.' }
+  ];
+  calcVals() {
+    const { people, hours, rate, calcEmail, calcUnlocked } = this.state;
+    const hm = Math.round(people * hours * 4.33 * 0.6);
+    const fmt = n => n.toLocaleString('es-PE');
+    return {
+      calc: { people, hours, rate, email: calcEmail, hoursMonth: fmt(hm), moneyYear: fmt(Math.round(hm * 12 * rate)) },
+      calcUnlocked, calcLocked: !calcUnlocked,
+      setPeople: e => this.setState({ people: +e.target.value }),
+      setHours: e => this.setState({ hours: +e.target.value }),
+      setRate: e => this.setState({ rate: +e.target.value }),
+      setCalcEmail: e => this.setState({ calcEmail: e.target.value }),
+      unlockCalc: e => { e.preventDefault(); this.setState({ calcUnlocked: true }); }
+    };
+  }
+  pricingVals() {
+    return {
+      showPricing: (this.props.showPricing ?? true) !== false,
+      plans: this.plans.map(p => {
+        const f = !!p.featured;
+        return { ...p, featured: f,
+          cardStyle: { display: 'flex', flexDirection: 'column', gap: 20, padding: 32, borderRadius: 24, background: f ? '#B61C32' : '#fff', color: f ? '#fff' : '#1F1416', border: f ? '1px solid #B61C32' : '1px solid #EADFDF' },
+          descStyle: { margin: 0, fontSize: 15, lineHeight: 1.6, color: f ? '#FBE9EB' : '#5B4A4D', minHeight: 48 },
+          mutedStyle: { fontSize: 14, color: f ? '#FBE9EB' : '#6B5A5D' },
+          dotStyle: { flex: 'none', width: 7, height: 7, borderRadius: '50%', background: f ? '#fff' : '#B61C32', transform: 'translateY(-2px)' },
+          btnStyle: { marginTop: 'auto', textAlign: 'center', padding: '15px 24px', borderRadius: 999, fontWeight: 600, fontSize: 15, background: f ? '#fff' : 'transparent', color: f ? '#B61C32' : '#1F1416', border: f ? 'none' : '1.5px solid #D9C9CB' },
+          pick: () => this.setState({ tab: 'mensaje', rubro: p.rubro, sent: false }) };
+      })
+    };
+  }
+  bookingVals() {
+    const { tab, day, time, booked, bookingError } = this.state;
+    const days = this.makeDays();
+    const tabStyle = on => ({ cursor: 'pointer', border: 'none', padding: '12px 16px', borderRadius: 999, fontWeight: 600, fontSize: 15, background: on ? '#fff' : 'transparent', color: on ? '#B61C32' : '#5E0D20', boxShadow: on ? '0 2px 8px rgba(94,13,32,0.12)' : 'none' });
+    const selStyle = (on, extra) => ({ cursor: 'pointer', borderRadius: 12, border: on ? '1.5px solid #B61C32' : '1.5px solid #D9C9CB', background: on ? '#B61C32' : '#fff', color: on ? '#fff' : '#1F1416', ...extra });
+    const dLong = day !== null ? days[day].toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    return {
+      tabAgendar: () => this.setState({ tab: 'agendar' }),
+      tabMensaje: () => this.setState({ tab: 'mensaje' }),
+      tabAgendarStyle: tabStyle(tab === 'agendar'),
+      tabMensajeStyle: tabStyle(tab === 'mensaje'),
+      showBooking: tab === 'agendar' && !booked,
+      showBooked: tab === 'agendar' && booked,
+      days: days.map((d, i) => ({
+        dow: d.toLocaleDateString('es-PE', { weekday: 'short' }).replace('.', ''),
+        num: d.getDate(), mon: d.toLocaleDateString('es-PE', { month: 'short' }).replace('.', ''),
+        pick: () => this.setState({ day: i, bookingError: false }),
+        style: selStyle(day === i, { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '10px 4px' })
+      })),
+      times: this.timesList.map(t => ({ label: t, pick: () => this.setState({ time: t, bookingError: false }), style: selStyle(time === t, { padding: '11px 8px', fontSize: 15, fontWeight: 600 }) })),
+      bookingError,
+      bookLabel: day !== null && time ? `Reservar ${dLong} · ${time}` : 'Reservar reunión',
+      bookedText: `Te esperamos el ${dLong} a las ${time}.`,
+      book: e => { e.preventDefault(); if (day === null || !time) { this.setState({ bookingError: true }); return; } this.setState({ booked: true }); },
+      resetBooking: () => this.setState({ booked: false })
+    };
+  }
+  componentDidMount() {
+    this.startTimer();
+    this.onResize = () => this.setState({ vw: window.innerWidth, menuOpen: window.innerWidth < 1024 ? this.state.menuOpen : false });
+    window.addEventListener('resize', this.onResize); this.onResize();
+    const h = window.location.hash;
+    if (h) setTimeout(() => { const el = document.querySelector(h); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'instant' }); }, 600);
+  }
+  componentWillUnmount() { clearInterval(this.timer); window.removeEventListener('resize', this.onResize); }
+  responsiveVals() {
+    const vw = this.state.vw ?? (typeof window !== 'undefined' ? window.innerWidth : 1200);
+    const mobile = vw < 768, wide = vw >= 1024, compact = vw < 1024, open = !!this.state.menuOpen;
+    const bar = { display: 'block', width: 18, height: 2, borderRadius: 2, background: '#1F1416', transition: 'transform .2s, opacity .2s' };
+    return {
+      isMobile: mobile, isDesktop: !mobile, isCompactNav: compact, isFullNav: !compact, menuOpen: compact && open,
+      toggleMenu: () => this.setState({ menuOpen: !open }),
+      closeMenu: () => this.setState({ menuOpen: false }),
+      burgerTop: { ...bar, transform: open ? 'translateY(6px) rotate(45deg)' : 'none' },
+      burgerMid: { ...bar, opacity: open ? 0 : 1 },
+      burgerBot: { ...bar, transform: open ? 'translateY(-6px) rotate(-45deg)' : 'none' },
+      mobileLinks: [['#servicios', 'Servicios'], ['#como-funciona', 'Cómo funciona'], ['#beneficios', 'Beneficios'], ['#calculadora', 'Calcula tu ahorro'], ...((this.props.showPricing ?? true) !== false ? [['#planes', 'Planes']] : []), ['#faq', 'Preguntas'], ['#contacto', 'Contacto']].map(([href, label]) => ({ href, label })),
+      servicesGrid: mobile
+        ? { display: 'grid', gridAutoFlow: 'column', gridAutoColumns: '84%', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', scrollPaddingLeft: 18, margin: '0 -18px', padding: '0 18px 8px', scrollbarWidth: 'none' }
+        : { display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,340px),1fr))', gap: 20 },
+      benefitsAside: { display: 'flex', flexDirection: 'column', gap: 20, position: wide ? 'sticky' : 'static', top: 110 }
+    };
+  }
+  startTimer() { clearInterval(this.timer); this.timer = setInterval(() => this.setState(s => ({ slide: (s.slide + 1) % this.slides.length })), 5000); }
+  goSlide(i) { const n = this.slides.length; this.setState({ slide: (i + n) % n }); this.startTimer(); }
+  captchaRef = el => {
+    this.captchaEl = el;
+    if (!el) return;
+    const key = this.props.recaptchaSiteKey || '6LeIxAcTAAAAAJcZVRqyHh1cMxjK0dJ6Xko3pSFG';
+    const tryRender = (tries = 0) => {
+      if (this.captchaEl !== el || el.dataset.rendered) return;
+      if (window.grecaptcha && window.grecaptcha.render) {
+        el.dataset.rendered = '1';
+        try { this.captchaId = window.grecaptcha.render(el, { sitekey: key, callback: () => this.setState({ captchaError: false }) }); } catch (e) {}
+      } else if (tries < 50) setTimeout(() => tryRender(tries + 1), 200);
+    };
+    tryRender();
+  };
+  niches = [
+    { code: '01', name: 'Gimnasios', desc: 'Membresías, asistencia y cobros recurrentes en un solo lugar, con avisos automáticos de vencimiento.', tags: ['Membresías', 'Control de acceso', 'Cobros'] },
+    { code: '02', name: 'Reposterías', desc: 'Pedidos por web o WhatsApp que llegan ordenados a producción, con inventario de insumos al día.', tags: ['Pedidos', 'Inventario', 'Entregas'] },
+    { code: '03', name: 'Veterinarias', desc: 'Agenda de citas, historial clínico por mascota y recordatorios de vacunas para los dueños.', tags: ['Citas', 'Historial', 'Recordatorios'] },
+    { code: '04', name: 'Contabilidad', desc: 'Software contable que registra ventas y gastos, genera reportes y te prepara para declarar.', tags: ['Facturación', 'Reportes', 'Gastos'] },
+    { code: '05', name: 'E-commerce', desc: 'Tu tienda en línea conectada a pagos, envíos e inventario para vender las 24 horas.', tags: ['Tienda', 'Pagos', 'Envíos'] },
+    { code: '06', name: 'Tu negocio', desc: '¿Tu rubro no está aquí? Si tiene un proceso que se repite, lo podemos automatizar.', tags: ['A la medida', 'Integraciones'] }
+  ];
+  flow = [
+    { n: '1', title: 'Pedido recibido por WhatsApp', detail: 'Torta 2 pisos · entrega sábado', time: '09:12' },
+    { n: '2', title: 'Cotización enviada al cliente', detail: 'Generada con precios vigentes', time: '09:12' },
+    { n: '3', title: 'Pago confirmado', detail: 'Anticipo del 50 %', time: '09:40' },
+    { n: '4', title: 'Orden en producción', detail: 'Insumos descontados del inventario', time: '09:40' }
+  ];
+  steps = [
+    { n: '01', title: 'Diagnóstico', desc: 'Conversamos sobre tu operación y detectamos qué tareas consumen más tiempo.' },
+    { n: '02', title: 'Propuesta', desc: 'Te presentamos la solución, el alcance, los plazos y el costo, sin letra chica.' },
+    { n: '03', title: 'Desarrollo', desc: 'Construimos por etapas y te mostramos avances para que valides cada parte.' },
+    { n: '04', title: 'Lanzamiento y soporte', desc: 'Capacitamos a tu equipo y seguimos contigo para ajustar y mejorar.' }
+  ];
+  benefits = [
+    { n: '01', title: 'Ahorra horas cada semana', desc: 'Las tareas manuales y repetitivas pasan a hacerse solas.' },
+    { n: '02', title: 'Menos errores', desc: 'Los datos se registran una vez y se usan en todo el sistema, sin copiar y pegar.' },
+    { n: '03', title: 'Información en tiempo real', desc: 'Ventas, clientes e inventario a la vista desde tu computador o celular.' },
+    { n: '04', title: 'Software que crece contigo', desc: 'Empezamos por lo esencial y sumamos funciones a medida que tu negocio avanza.' },
+    { n: '05', title: 'Acompañamiento cercano', desc: 'Hablas con las personas que construyen tu sistema, no con un call center.' }
+  ];
+  faqs = [
+    { q: '¿Cuánto cuesta un proyecto?', a: 'Depende del alcance. Después del diagnóstico gratuito te enviamos una propuesta con precio cerrado, para que sepas exactamente cuánto vas a invertir.' },
+    { q: '¿Cuánto tiempo toma el desarrollo?', a: 'Una automatización puntual puede estar lista en un par de semanas; un sistema completo, entre uno y tres meses. Siempre trabajamos por etapas para que veas resultados pronto.' },
+    { q: '¿Necesito saber de tecnología?', a: 'No. Nos encargamos de la parte técnica y te capacitamos para que tú y tu equipo usen el sistema con confianza.' },
+    { q: '¿Pueden conectarse con lo que ya uso?', a: 'Sí. Integramos herramientas como WhatsApp, pasarelas de pago, hojas de cálculo y sistemas de facturación.' },
+    { q: '¿Quién se encarga del dominio y el hosting?', a: 'Nosotros. Registramos y renovamos tu dominio y alojamos tu web o sistema. Se paga una vez al año, con IGV incluido, y te avisamos con anticipación antes de cada renovación.' },
+    { q: '¿Qué pasa después del lanzamiento?', a: 'Ofrecemos soporte y mantenimiento para resolver dudas, corregir detalles y agregar mejoras cuando las necesites.' },
+    { q: '¿Trabajan con negocios pequeños?', a: 'Sí. Gran parte de nuestros clientes son emprendimientos y pymes que quieren ordenar su operación para crecer.' }
+  ];
+  renderVals() {
+    const { openFaq, rubro, sent } = this.state;
+    const heroStyle = this.props.heroStyle ?? 'Claro';
+    const rubroNames = ['Gimnasio', 'Repostería', 'Veterinaria', 'Contabilidad', 'E-commerce', 'Otro'];
+    const chip = 'cursor:pointer;padding:9px 16px;border-radius:999px;font-size:14px;font-weight:500;';
+    const toObj = s => Object.fromEntries(s.split(';').filter(Boolean).map(p => { const [k, ...v] = p.split(':'); return [k.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase()), v.join(':').trim()]; }));
+    return {
+      heroLight: heroStyle === 'Claro',
+      heroDark: heroStyle === 'Vino',
+      niches: this.niches, flow: this.flow, steps: this.steps, benefits: this.benefits,
+      faqs: this.faqs.map((f, i) => ({ ...f, open: openFaq === i, icon: openFaq === i ? '−' : '+', toggle: () => this.setState({ openFaq: openFaq === i ? -1 : i }) })),
+      rubros: rubroNames.map(name => ({
+        name,
+        pick: () => this.setState({ rubro: name }),
+        style: toObj(rubro === name ? chip + 'border:1.5px solid #B61C32;background:#B61C32;color:#fff' : chip + 'border:1.5px solid #D9C9CB;background:#fff;color:#1F1416')
+      })),
+      slide: this.slides[this.state.slide],
+      slideDots: this.slides.map((s, i) => ({ name: s.name, go: () => this.goSlide(i), style: { cursor: 'pointer', border: 'none', padding: 0, height: 8, borderRadius: 999, transition: 'width .25s', width: i === this.state.slide ? 24 : 8, background: i === this.state.slide ? '#fff' : 'rgba(255,255,255,0.35)' } })),
+      prevSlide: () => this.goSlide(this.state.slide - 1),
+      nextSlide: () => this.goSlide(this.state.slide + 1),
+      hosting: this.hosting,
+      consult: this.consult,
+      ...this.calcVals(),
+      ...this.responsiveVals(),
+      ...this.pricingVals(),
+      ...this.bookingVals(),
+      captchaRef: this.captchaRef,
+      captchaError: this.state.captchaError,
+      notSent: this.state.tab === 'mensaje' && !sent, sent: this.state.tab === 'mensaje' && sent,
+      submit: e => {
+        e.preventDefault();
+        const g = window.grecaptcha;
+        if (g && this.captchaId !== undefined && !g.getResponse(this.captchaId)) { this.setState({ captchaError: true }); return; }
+        this.captchaId = undefined;
+        this.setState({ sent: true, captchaError: false });
+      },
+      reset: () => this.setState({ sent: false, rubro: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

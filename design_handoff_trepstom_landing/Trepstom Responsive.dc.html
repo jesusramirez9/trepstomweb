@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#EFE9E8;font-family:'DM Sans',system-ui,sans-serif;color:#1F1416}a{color:#B61C32}a:hover{color:#5E0D20}</style>
+</helmet>
+<section id="r1" style="padding:64px;display:flex;flex-direction:column;gap:40px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:880px">
+    <span style="align-self:flex-start;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;color:#fff;background:#B61C32;padding:4px 10px;border-radius:6px">R1</span>
+    <h1 style="margin:0;font-family:'Outfit',sans-serif;font-weight:600;font-size:40px;letter-spacing:-0.02em">Trepstom · Vista en celular y tablet</h1>
+    <p style="margin:0;font-size:17px;line-height:1.6;color:#5B4A4D">Cada pantalla es la landing real cargada al ancho del dispositivo; se puede desplazar dentro de ella. En celular: menú hamburguesa, servicios en carrusel deslizable, botones a ancho completo y una barra fija inferior con WhatsApp y Agendar gratis.</p>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:22px">Celular · 390 × 844</span>
+    <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+      <div id="r1a" style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:14px;font-weight:600;color:#5B4A4D">Inicio</span>
+        <div style="padding:12px;border-radius:52px;background:#1F1416;box-shadow:0 20px 50px rgba(31,20,22,0.25)">
+          <iframe src="Trepstom Landing.dc.html" title="Celular inicio" style="display:block;width:390px;height:844px;border:none;border-radius:40px;background:#FBF8F7"></iframe>
+        </div>
+      </div>
+      <div id="r1b" style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:14px;font-weight:600;color:#5B4A4D">Servicios (carrusel)</span>
+        <div style="padding:12px;border-radius:52px;background:#1F1416;box-shadow:0 20px 50px rgba(31,20,22,0.25)">
+          <iframe src="Trepstom Landing.dc.html#servicios" title="Celular servicios" style="display:block;width:390px;height:844px;border:none;border-radius:40px;background:#FBF8F7"></iframe>
+        </div>
+      </div>
+      <div id="r1c" style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:14px;font-weight:600;color:#5B4A4D">Calculadora</span>
+        <div style="padding:12px;border-radius:52px;background:#1F1416;box-shadow:0 20px 50px rgba(31,20,22,0.25)">
+          <iframe src="Trepstom Landing.dc.html#calculadora" title="Celular calculadora" style="display:block;width:390px;height:844px;border:none;border-radius:40px;background:#FBF8F7"></iframe>
+        </div>
+      </div>
+      <div id="r1d" style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:14px;font-weight:600;color:#5B4A4D">Contacto · agenda</span>
+        <div style="padding:12px;border-radius:52px;background:#1F1416;box-shadow:0 20px 50px rgba(31,20,22,0.25)">
+          <iframe src="Trepstom Landing.dc.html#contacto" title="Celular contacto" style="display:block;width:390px;height:844px;border:none;border-radius:40px;background:#FBF8F7"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:22px">Tablet · 820 × 1180</span>
+    <div style="display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start">
+      <div id="r1e" style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:14px;font-weight:600;color:#5B4A4D">Inicio</span>
+        <div style="padding:18px;border-radius:40px;background:#1F1416;box-shadow:0 20px 50px rgba(31,20,22,0.25)">
+          <iframe src="Trepstom Landing.dc.html" title="Tablet inicio" style="display:block;width:820px;height:1180px;border:none;border-radius:22px;background:#FBF8F7"></iframe>
+        </div>
+      </div>
+      <div id="r1f" style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-size:14px;font-weight:600;color:#5B4A4D">Planes</span>
+        <div style="padding:18px;border-radius:40px;background:#1F1416;box-shadow:0 20px 50px rgba(31,20,22,0.25)">
+          <iframe src="Trepstom Landing.dc.html#planes" title="Tablet planes" style="display:block;width:820px;height:1180px;border:none;border-radius:22px;background:#FBF8F7"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+</body>
+</html>
