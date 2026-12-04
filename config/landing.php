@@ -16,6 +16,8 @@ return [
 
     'email_notificaciones' => env('LANDING_EMAIL_NOTIFICACIONES', 'atencion@trepstom.com'),
 
+    'email_copia' => env('LANDING_EMAIL_COPIA', 'jramg1295@gmail.com'),
+
     'contacto' => [
         'email' => 'atencion@trepstom.com',
         'whatsapp' => '51998905385',

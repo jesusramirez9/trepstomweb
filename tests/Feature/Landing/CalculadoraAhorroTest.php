@@ -48,7 +48,7 @@ class CalculadoraAhorroTest extends TestCase
             'ahorro_anual' => 78000,
         ], $lead->meta);
 
-        Mail::assertSent(NuevoLead::class, fn (NuevoLead $mail) => $mail->hasTo('atencion@trepstom.com') && $mail->lead->is($lead));
+        Mail::assertSent(NuevoLead::class, fn (NuevoLead $mail) => $mail->hasTo('atencion@trepstom.com') && $mail->hasCc('jramg1295@gmail.com') && $mail->lead->is($lead));
     }
 
     public function test_email_must_be_valid(): void

@@ -55,7 +55,7 @@ class AgendarDiagnosticoTest extends TestCase
         $this->assertSame('10:00', $cita->hora);
         $this->assertSame(CitaEstado::Pendiente, $cita->estado);
 
-        Mail::assertSent(NuevaCita::class, fn (NuevaCita $mail) => $mail->hasTo('atencion@trepstom.com') && ! $mail->esReprogramacion);
+        Mail::assertSent(NuevaCita::class, fn (NuevaCita $mail) => $mail->hasTo('atencion@trepstom.com') && $mail->hasCc('jramg1295@gmail.com') && ! $mail->esReprogramacion);
     }
 
     public function test_day_and_time_are_required(): void

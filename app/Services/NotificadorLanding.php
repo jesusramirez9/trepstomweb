@@ -17,7 +17,9 @@ class NotificadorLanding
     public function enviar(Mailable $correo): bool
     {
         try {
-            Mail::to(config('landing.email_notificaciones'))->send($correo);
+            Mail::to(config('landing.email_notificaciones'))
+                ->cc(array_filter((array) config('landing.email_copia')))
+                ->send($correo);
 
             return true;
         } catch (Throwable $exception) {
