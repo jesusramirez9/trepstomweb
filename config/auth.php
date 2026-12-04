@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ClientUser;
 use App\Models\User;
 
 return [
@@ -42,6 +43,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Portal de clientes (/portal), separado del equipo.
+        'client' => [
+            'driver' => 'session',
+            'provider' => 'client_users',
+        ],
     ],
 
     /*
@@ -65,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'client_users' => [
+            'driver' => 'eloquent',
+            'model' => ClientUser::class,
         ],
 
         // 'users' => [
@@ -97,6 +109,14 @@ return [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        // También se usa para la invitación al portal: el enlace dura 7 días.
+        'client_users' => [
+            'provider' => 'client_users',
+            'table' => 'client_password_reset_tokens',
+            'expire' => 60 * 24 * 7,
             'throttle' => 60,
         ],
     ],

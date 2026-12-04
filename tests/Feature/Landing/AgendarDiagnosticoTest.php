@@ -3,8 +3,10 @@
 namespace Tests\Feature\Landing;
 
 use App\CitaEstado;
+use App\InquirySource;
 use App\Mail\NuevaCita;
 use App\Models\Cita;
+use App\Models\Inquiry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
@@ -148,5 +150,10 @@ class AgendarDiagnosticoTest extends TestCase
         $this->assertSame('16:00', $cita->hora);
 
         Mail::assertSent(NuevaCita::class, fn (NuevaCita $mail) => $mail->esReprogramacion);
+
+        $inquiry = Inquiry::sole();
+        $this->assertSame(InquirySource::Agenda, $inquiry->source);
+        $this->assertSame('ana@example.com', $inquiry->email);
+        $this->assertStringContainsString('16:00', (string) $inquiry->message);
     }
 }

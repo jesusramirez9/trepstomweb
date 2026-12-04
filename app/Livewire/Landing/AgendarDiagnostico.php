@@ -7,6 +7,7 @@ use App\Livewire\Concerns\LimitaIntentos;
 use App\Mail\NuevaCita;
 use App\Models\Cita;
 use App\Services\AgendaDiagnostico;
+use App\Services\InquiryIntake;
 use App\Services\NotificadorLanding;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -126,7 +127,7 @@ class AgendarDiagnostico extends Component
         ];
     }
 
-    public function reservar(AgendaDiagnostico $agenda, NotificadorLanding $notificador): void
+    public function reservar(AgendaDiagnostico $agenda, NotificadorLanding $notificador, InquiryIntake $intake): void
     {
         $this->validate();
 
@@ -165,6 +166,8 @@ class AgendarDiagnostico extends Component
 
             return;
         }
+
+        $intake->fromBooking($cita, $agenda->fechaLarga($cita->fecha->toDateString()));
 
         $notificador->enviar(new NuevaCita($cita, esReprogramacion: $this->citaId !== null));
 

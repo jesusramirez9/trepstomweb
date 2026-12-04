@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\UserStatus;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -14,6 +15,9 @@ class ResetUserPassword implements ResetsUserPasswords
 
     /**
      * Validate and reset the user's forgotten password.
+     *
+     * También completa la invitación: un usuario invitado pasa a activo
+     * cuando define su contraseña.
      *
      * @param  array<string, string>  $input
      *
@@ -27,6 +31,7 @@ class ResetUserPassword implements ResetsUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            'status' => UserStatus::Activo,
         ])->save();
     }
 }

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Landing;
 
 use App\Models\Cita;
-use App\Models\Lead;
+use App\Models\Inquiry;
 use App\Services\Recaptcha;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -55,7 +55,7 @@ class NotificadorLandingTest extends TestCase
             ->assertHasNoErrors()
             ->assertSet('enviado', true);
 
-        $this->assertSame(1, Lead::count());
+        $this->assertSame(1, Inquiry::count());
         Exceptions::assertReported(RuntimeException::class);
     }
 }

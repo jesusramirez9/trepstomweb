@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Livewire\Admin;
+
+use App\AdminPermission;
+use App\Livewire\Concerns\RequiereMiembroDelEquipo;
+use App\Models\CatalogExtra;
+use App\Models\CatalogPlan;
+use App\Models\Setting;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Title;
+use Livewire\Component;
+
+/**
+ * Precios base de las propuestas. Cada campo se guarda al salir de él;
+ * las propuestas ya guardadas conservan su snapshot.
+ */
+#[Layout('layouts::admin')]
+#[Title('Catálogo')]
+class Catalog extends Component
+{
+    use RequiereMiembroDelEquipo;
+
+    /**
+     * @var array<int, array{name: string, price: string, items: string}>
+     */
+    public array $plans = [];
+
+    /**
+     * @var array<int, array{name: string, price: string}>
+     */
+    public array $extras = [];
+
+    public string $hostingPrice = '';
+
+    public function mount(): void
+    {
+        $this->ensureCanManage();
+
+        foreach (CatalogPlan::query()->orderBy('price')->get() as $plan) {
+            $this->plans[$plan->id] = [
+                'name' => $plan->name,
+                'price' => (string) (int) $plan->price,
+                'items' => implode("\n", $plan->items),
+            ];
+        }
+
+        $this->loadExtras();
+        $this->hostingPrice = (string) (int) Setting::hostingDefaultPrice();
+    }
+
+    public function updated(string $property): void
+    {
+        $this->ensureCanManage();
+
+        $parts = explode('.', $property);
+
+        match ($parts[0]) {
+            'plans' => $this->savePlan((int) ($parts[1] ?? 0)),
+            'extras' => $this->saveExtra((int) ($parts[1] ?? 0)),
+            'hostingPrice' => $this->saveHostingPrice(),
+            default => null,
+        };
+    }
+
+    public function addExtra(): void
+    {
+        $this->ensureCanManage();
+
+        CatalogExtra::query()->create([
+            'name' => 'Nuevo adicional',
+            'price' => 0,
+            'sort' => (int) CatalogExtra::query()->max('sort') + 1,
+        ]);
+
+        $this->loadExtras();
+    }
+
+    public function removeExtra(int $id): void
+    {
+        $this->ensureCanManage();
+
+        CatalogExtra::query()->whereKey($id)->delete();
+        $this->loadExtras();
+        $this->dispatch('toast', message: 'Adicional eliminado');
+    }
+
+    public function render(): View
+    {
+        return view('livewire.admin.catalog');
+    }
+
+    private function savePlan(int $id): void
+    {
+        $plan = CatalogPlan::query()->findOrFail($id);
+
+        $this->validate([
+            "plans.{$id}.price" => ['required', 'numeric', 'min:0', 'max:1000000'],
+            "plans.{$id}.items" => ['required', 'string', 'max:3000'],
+        ], [], [
+            "plans.{$id}.price" => 'precio',
+            "plans.{$id}.items" => 'incluye',
+        ]);
+
+        $plan->update([
+            'price' => (float) $this->plans[$id]['price'],
+            'items' => $this->linesOf($this->plans[$id]['items']),
+        ]);
+
+        $this->dispatch('toast', message: 'Catálogo guardado');
+    }
+
+    private function saveExtra(int $id): void
+    {
+        $extra = CatalogExtra::query()->findOrFail($id);
+
+        $this->validate([
+            "extras.{$id}.name" => ['required', 'string', 'max:120'],
+            "extras.{$id}.price" => ['required', 'numeric', 'min:0', 'max:1000000'],
+        ], [], [
+            "extras.{$id}.name" => 'nombre',
+            "extras.{$id}.price" => 'precio',
+        ]);
+
+        $extra->update([
+            'name' => trim($this->extras[$id]['name']),
+            'price' => (float) $this->extras[$id]['price'],
+        ]);
+
+        $this->dispatch('toast', message: 'Catálogo guardado');
+    }
+
+    private function saveHostingPrice(): void
+    {
+        $this->validate(['hostingPrice' => ['required', 'numeric', 'min:0', 'max:100000']], [], ['hostingPrice' => 'renovación anual']);
+
+        Setting::write(Setting::HOSTING_DEFAULT_PRICE, (string) (float) $this->hostingPrice);
+        $this->dispatch('toast', message: 'Catálogo guardado');
+    }
+
+    private function loadExtras(): void
+    {
+        $this->extras = [];
+
+        foreach (CatalogExtra::query()->orderBy('sort')->get() as $extra) {
+            $this->extras[$extra->id] = ['name' => $extra->name, 'price' => (string) (int) $extra->price];
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function linesOf(string $text): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', $text) ?: []), fn (string $line): bool => $line !== ''));
+    }
+
+    private function ensureCanManage(): void
+    {
+        $this->ensurePermission(AdminPermission::PropuestasGestionar);
+    }
+}

@@ -2,9 +2,10 @@
 
 namespace Tests\Feature\Landing;
 
-use App\LeadOrigen;
+use App\InquirySource;
 use App\Mail\NuevoLead;
-use App\Models\Lead;
+use App\Models\Inquiry;
+use App\Rubro;
 use App\Services\Recaptcha;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -35,11 +36,11 @@ class FormularioCotizacionTest extends TestCase
             ->assertSet('enviado', true)
             ->assertSee('¡Gracias! Recibimos tu solicitud.');
 
-        $lead = Lead::sole();
-        $this->assertSame(LeadOrigen::Cotizacion, $lead->origen);
-        $this->assertSame('Ana Pérez', $lead->nombre);
-        $this->assertSame('Gimnasio', $lead->rubro);
-        $this->assertSame('ana@example.com', $lead->email);
+        $inquiry = Inquiry::sole();
+        $this->assertSame(InquirySource::Formulario, $inquiry->source);
+        $this->assertSame('Ana Pérez', $inquiry->name);
+        $this->assertSame(Rubro::Gimnasio, $inquiry->rubro);
+        $this->assertSame('ana@example.com', $inquiry->email);
 
         Http::assertSent(fn ($request) => $request->url() === Recaptcha::VERIFY_URL
             && $request['secret'] === 'clave-secreta'
@@ -59,7 +60,7 @@ class FormularioCotizacionTest extends TestCase
             ->assertSee('Confirma que no eres un robot para enviar el formulario.');
 
         Http::assertNothingSent();
-        $this->assertDatabaseCount('leads', 0);
+        $this->assertDatabaseCount('inquiries', 0);
     }
 
     public function test_a_captcha_rejected_by_google_is_not_accepted(): void
@@ -73,7 +74,7 @@ class FormularioCotizacionTest extends TestCase
             ->assertDispatched('recaptcha-reset')
             ->assertSet('enviado', false);
 
-        $this->assertDatabaseCount('leads', 0);
+        $this->assertDatabaseCount('inquiries', 0);
         Mail::assertNothingSent();
     }
 
@@ -87,7 +88,7 @@ class FormularioCotizacionTest extends TestCase
             ->call('enviar')
             ->assertHasErrors(['nombre' => 'required', 'email' => 'email']);
 
-        $this->assertDatabaseCount('leads', 0);
+        $this->assertDatabaseCount('inquiries', 0);
     }
 
     public function test_choosing_a_plan_preselects_its_industry(): void
@@ -102,7 +103,7 @@ class FormularioCotizacionTest extends TestCase
             ->call('enviar')
             ->assertHasNoErrors();
 
-        $this->assertSame('Tienda en línea', Lead::sole()->plan);
+        $this->assertSame('Tienda en línea', Inquiry::sole()->meta['plan']);
     }
 
     public function test_unknown_plan_data_is_ignored(): void

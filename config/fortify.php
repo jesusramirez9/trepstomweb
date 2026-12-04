@@ -73,7 +73,7 @@ return [
     |
     */
 
-    'home' => '/home',
+    'home' => '/admin',
 
     /*
     |--------------------------------------------------------------------------
@@ -161,20 +161,13 @@ return [
     |
     */
 
+    /*
+     * El equipo entra solo por invitación (Usuarios › Invitar usuario), que usa
+     * el mismo flujo de restablecimiento para definir la contraseña. El handoff
+     * no incluye registro, verificación de correo, 2FA ni passkeys.
+     */
     'features' => [
-        Features::registration(),
         Features::resetPasswords(),
-        // Features::emailVerification(),
-        Features::updateProfileInformation(),
-        Features::updatePasswords(),
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-            // 'window' => 0,
-        ]),
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]),
     ],
 
 ];

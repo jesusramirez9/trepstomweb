@@ -2,10 +2,9 @@
 
 namespace App\Livewire\Landing;
 
-use App\LeadOrigen;
 use App\Livewire\Concerns\LimitaIntentos;
 use App\Mail\NuevoLead;
-use App\Models\Lead;
+use App\Services\InquiryIntake;
 use App\Services\NotificadorLanding;
 use App\Services\Recaptcha;
 use Illuminate\Contracts\View\View;
@@ -81,7 +80,7 @@ class FormularioCotizacion extends Component
         ];
     }
 
-    public function enviar(Recaptcha $recaptcha, NotificadorLanding $notificador): void
+    public function enviar(Recaptcha $recaptcha, NotificadorLanding $notificador, InquiryIntake $intake): void
     {
         $this->validate();
 
@@ -97,19 +96,17 @@ class FormularioCotizacion extends Component
             return;
         }
 
-        $lead = Lead::create([
-            'origen' => LeadOrigen::Cotizacion,
+        $inquiry = $intake->fromQuote([
             'nombre' => $this->nombre,
-            'empresa' => $this->empresa ?: null,
+            'empresa' => $this->empresa,
             'email' => $this->email,
-            'telefono' => $this->telefono ?: null,
+            'telefono' => $this->telefono,
             'rubro' => $this->rubro,
-            'mensaje' => $this->mensaje ?: null,
+            'mensaje' => $this->mensaje,
             'plan' => $this->plan,
-            'ip' => request()->ip(),
-        ]);
+        ], request()->ip());
 
-        $notificador->enviar(new NuevoLead($lead));
+        $notificador->enviar(new NuevoLead($inquiry));
 
         $this->reset('nombre', 'empresa', 'email', 'telefono', 'rubro', 'mensaje', 'plan', 'captcha');
         $this->enviado = true;

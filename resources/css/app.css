@@ -23,6 +23,19 @@
     --color-whatsapp: #1fa855;
     --color-whatsapp-hover: #178c46;
     --color-status-ok: #5bd08a;
+
+    /* Panel de administración */
+    --color-line-soft: #f3ecec;
+    --color-row-hover: #fbf6f6;
+    --color-overlay: rgb(31 20 22 / 0.45);
+    --color-success-bg: #e5f2ea;
+    --color-success: #1e6b3f;
+    --color-warning-bg: #fbf0dc;
+    --color-warning: #8a5a0b;
+    --color-info-bg: #e6eef8;
+    --color-info: #2b4f80;
+    --color-neutral-bg: #f0ebeb;
+    --color-neutral: #5b4a4d;
 }
 
 @layer base {

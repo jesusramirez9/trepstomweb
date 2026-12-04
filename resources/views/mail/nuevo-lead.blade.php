@@ -1,35 +1,36 @@
 <x-mail::message>
-# Nuevo lead ({{ $lead->origen->value }})
+# Nueva consulta ({{ $inquiry->source->label() }})
 
 <x-mail::table>
 | Campo | Valor |
 |:--|:--|
-@if ($lead->nombre)
-| Nombre | {{ $lead->nombre }} |
+| Nombre | {{ $inquiry->name }} |
+@if ($inquiry->business_name)
+| Empresa | {{ $inquiry->business_name }} |
 @endif
-@if ($lead->empresa)
-| Empresa | {{ $lead->empresa }} |
+@if ($inquiry->email)
+| Correo | {{ $inquiry->email }} |
 @endif
-| Correo | {{ $lead->email }} |
-@if ($lead->telefono)
-| Teléfono | {{ $lead->telefono }} |
+@if ($inquiry->phone)
+| Teléfono | {{ $inquiry->phone }} |
 @endif
-@if ($lead->rubro)
-| Rubro | {{ $lead->rubro }} |
+@if ($inquiry->meta['rubro_indicado'] ?? null)
+| Rubro | {{ $inquiry->meta['rubro_indicado'] }} |
 @endif
-@if ($lead->plan)
-| Plan | {{ $lead->plan }} |
+@if ($inquiry->meta['plan'] ?? null)
+| Plan | {{ $inquiry->meta['plan'] }} |
 @endif
-@foreach ($lead->meta ?? [] as $clave => $valor)
-| {{ str_replace('_', ' ', ucfirst($clave)) }} | {{ $valor }} |
-@endforeach
 </x-mail::table>
 
-@if ($lead->mensaje)
+@if ($inquiry->message)
 **Mensaje:**
 
-{{ $lead->mensaje }}
+{{ $inquiry->message }}
 @endif
+
+<x-mail::button :url="route('admin.inquiries.index', ['consulta' => $inquiry->id])">
+Abrir en Consultas
+</x-mail::button>
 
 {{ config('app.name') }}
 </x-mail::message>

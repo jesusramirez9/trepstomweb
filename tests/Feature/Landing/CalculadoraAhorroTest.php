@@ -2,9 +2,10 @@
 
 namespace Tests\Feature\Landing;
 
-use App\LeadOrigen;
+use App\InquirySource;
+use App\InquiryStatus;
 use App\Mail\NuevoLead;
-use App\Models\Lead;
+use App\Models\Inquiry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -22,7 +23,7 @@ class CalculadoraAhorroTest extends TestCase
             ->assertDontSee('Te enviamos a');
     }
 
-    public function test_leaving_an_email_stores_the_lead_and_reveals_the_savings(): void
+    public function test_leaving_an_email_stores_an_inquiry_and_reveals_the_savings(): void
     {
         Mail::fake();
 
@@ -37,18 +38,20 @@ class CalculadoraAhorroTest extends TestCase
             ->assertSee('S/ <span x-text="formato(ahorroAnual)">78,000</span>', false)
             ->assertSee('Te enviamos a cliente@example.com');
 
-        $lead = Lead::sole();
-        $this->assertSame(LeadOrigen::Calculadora, $lead->origen);
-        $this->assertSame('cliente@example.com', $lead->email);
+        $inquiry = Inquiry::sole();
+        $this->assertSame(InquirySource::Calculadora, $inquiry->source);
+        $this->assertSame(InquiryStatus::Nueva, $inquiry->status);
+        $this->assertSame('cliente@example.com', $inquiry->email);
+        $this->assertStringContainsString('S/ 78,000', (string) $inquiry->message);
         $this->assertSame([
             'personas' => 5,
             'horas_por_semana' => 20,
             'costo_hora' => 25,
             'horas_al_mes' => 260,
             'ahorro_anual' => 78000,
-        ], $lead->meta);
+        ], array_diff_key($inquiry->meta ?? [], ['ip' => true]));
 
-        Mail::assertSent(NuevoLead::class, fn (NuevoLead $mail) => $mail->hasTo('atencion@trepstom.com') && $mail->hasCc('jramg1295@gmail.com') && $mail->lead->is($lead));
+        Mail::assertSent(NuevoLead::class, fn (NuevoLead $mail) => $mail->hasTo('atencion@trepstom.com') && $mail->hasCc('jramg1295@gmail.com') && $mail->inquiry->is($inquiry));
     }
 
     public function test_email_must_be_valid(): void
@@ -59,7 +62,7 @@ class CalculadoraAhorroTest extends TestCase
             ->assertHasErrors(['email' => 'email'])
             ->assertSet('desbloqueado', false);
 
-        $this->assertDatabaseCount('leads', 0);
+        $this->assertDatabaseCount('inquiries', 0);
     }
 
     public function test_slider_values_outside_the_allowed_range_are_rejected(): void
@@ -70,7 +73,7 @@ class CalculadoraAhorroTest extends TestCase
             ->call('desbloquear')
             ->assertHasErrors(['personas' => 'between']);
 
-        $this->assertDatabaseCount('leads', 0);
+        $this->assertDatabaseCount('inquiries', 0);
     }
 
     public function test_submissions_are_rate_limited(): void
@@ -85,6 +88,6 @@ class CalculadoraAhorroTest extends TestCase
 
         $componente->call('desbloquear')->assertHasErrors('email');
 
-        $this->assertDatabaseCount('leads', 5);
+        $this->assertDatabaseCount('inquiries', 5);
     }
 }

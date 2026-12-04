@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF8F7;color:#1F1416;font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#B61C32;text-decoration:none}
+a:hover{color:#5E0D20}
+*{box-sizing:border-box}
+input,select,textarea,button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;align-items:stretch">
+
+<sc-if value="{{ showAside }}" hint-placeholder-val="{{ true }}">
+<aside style="flex:0 0 236px;background:#fff;border-right:1px solid #EADFDF;display:flex;flex-direction:column;padding:22px 14px;position:sticky;top:0;height:100vh">
+  <img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:28px;width:auto;align-self:flex-start;margin:0 8px 6px">
+  <span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6B5A5D;margin:0 8px 22px">Panel de administración</span>
+  <nav style="display:flex;flex-direction:column;gap:4px">
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="2">
+      <button onClick="{{ n.onClick }}" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:10px;border:none;background:{{ n.bg }};color:{{ n.fg }};font-size:15px;font-weight:600;text-align:left" style-hover="background:#F6E9EA">
+        <span>{{ n.label }}</span>
+        <sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#B61C32;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
+      </button>
+    </sc-for>
+  </nav>
+  <div style="margin-top:auto;border-top:1px solid #EADFDF;padding:16px 8px 0;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="width:36px;height:36px;border-radius:50%;background:#5E0D20;color:#fff;font-family:'Outfit',sans-serif;font-weight:600;display:flex;align-items:center;justify-content:center">{{ me.initial }}</span>
+      <div style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:600;font-size:14px">{{ me.name }}</span><span style="font-size:12px;color:#6B5A5D;overflow:hidden;text-overflow:ellipsis">{{ me.role }}</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B5A5D">Vista previa como</span>
+      <div style="display:flex;flex-wrap:wrap;gap:4px"><sc-for list="{{ userOptions }}" as="u" hint-placeholder-count="3"><button onClick="{{ u.onClick }}" style="cursor:pointer;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid {{ u.border }};background:{{ u.bg }};color:{{ u.fg }}">{{ u.label }}</button></sc-for></div>
+    </div>
+    <button onClick="{{ logout }}" style="cursor:pointer;padding:9px 12px;border-radius:10px;border:1px solid #D9C9CB;background:#fff;color:#1F1416;font-size:14px;font-weight:600" style-hover="border-color:#B61C32;color:#B61C32">Cerrar sesión</button>
+  </div>
+</aside>
+</sc-if>
+
+<sc-if value="{{ showAside }}" hint-placeholder-val="{{ true }}">
+<main style="flex:1 1 auto;min-width:0;padding:32px clamp(20px,3vw,40px) 60px">
+
+<sc-if value="{{ isClientes }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Clientes" style="display:flex;flex-direction:column;gap:20px;max-width:1200px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Clientes</h1>
+      <span style="font-size:15px;color:#5B4A4D">{{ clientCount }} registrados</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><sc-if value="{{ canProposals }}" hint-placeholder-val="{{ true }}"><button onClick="{{ openQuick }}" style="cursor:pointer;padding:12px 20px;border-radius:999px;border:1.5px solid #D9C9CB;background:#fff;font-weight:600;font-size:15px;color:#1F1416" style-hover="border-color:#1F1416">Propuesta rápida</button></sc-if><button onClick="{{ openModal }}" style="cursor:pointer;background:#B61C32;color:#fff;border:none;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px" style-hover="background:#5E0D20">Nuevo cliente</button></div>
+  </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <input value="{{ search }}" onChange="{{ onSearch }}" placeholder="Buscar por nombre, negocio o correo" style="flex:1 1 280px;max-width:380px;padding:11px 14px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;background:#fff;color:#1F1416;outline:none" style-focus="border-color:#B61C32">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <sc-for list="{{ rubroChips }}" as="r" hint-placeholder-count="6">
+        <button onClick="{{ r.onClick }}" style="cursor:pointer;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid {{ r.border }};background:{{ r.bg }};color:{{ r.fg }}">{{ r.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;overflow-x:auto">
+    <div style="min-width:860px">
+      <div style="display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,0.9fr) minmax(0,1.6fr) 90px 120px minmax(0,1.5fr);gap:16px;padding:12px 20px;border-bottom:1px solid #EADFDF;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B5A5D">
+        <span>Cliente</span><span>Rubro</span><span>Contacto</span><span>Propuestas</span><span>Estado</span><span>Dominio</span>
+      </div>
+      <sc-for list="{{ clientsView }}" as="c" hint-placeholder-count="6">
+        <div onClick="{{ c.onOpen }}" style="cursor:pointer;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,0.9fr) minmax(0,1.6fr) 90px 120px minmax(0,1.5fr);gap:16px;padding:14px 20px;border-bottom:1px solid #F3ECEC;align-items:center;font-size:14px" style-hover="background:#FBF6F6">
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:15px">{{ c.business }}</span><span style="color:#6B5A5D">{{ c.name }}</span></div>
+          <span style="color:#5B4A4D">{{ c.rubro }}</span>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;color:#5B4A4D"><span style="overflow:hidden;text-overflow:ellipsis">{{ c.email }}</span><span style="font-variant-numeric:tabular-nums">{{ c.phone }}</span></div>
+          <span style="font-variant-numeric:tabular-nums;color:#5B4A4D">{{ c.propCount }}</span>
+          <span style="justify-self:start;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ c.pillBg }};color:{{ c.pillFg }}">{{ c.status }}</span>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis">{{ c.domainText }}</span><span style="font-size:12px;color:{{ c.domainColor }}">{{ c.domainSub }}</span></div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noClients }}" hint-placeholder-val="{{ false }}"><div style="padding:40px 20px;text-align:center;color:#6B5A5D;font-size:15px">No hay clientes que coincidan con la búsqueda.</div></sc-if>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isCliente }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Detalle cliente" style="display:flex;flex-direction:column;gap:22px;max-width:1100px">
+  <button onClick="{{ goClientes }}" style="cursor:pointer;align-self:flex-start;background:none;border:none;padding:0;color:#B61C32;font-size:14px;font-weight:600">← Clientes</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">{{ cur.business }}</h1>
+        <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ cur.pillBg }};color:{{ cur.pillFg }}">{{ cur.status }}</span>
+      </div>
+      <span style="font-size:15px;color:#5B4A4D">{{ cur.name }} · {{ cur.rubro }}</span>
+    </div>
+    <sc-if value="{{ canProposals }}" hint-placeholder-val="{{ true }}"><button onClick="{{ newProposal }}" style="cursor:pointer;background:#B61C32;color:#fff;border:none;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px" style-hover="background:#5E0D20">Generar propuesta</button></sc-if>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start">
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Datos de contacto</h2>
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Correo</span><a href="mailto:{{ cur.email }}" style="font-size:15px">{{ cur.email }}</a></div>
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Teléfono</span><a href="{{ cur.waLink }}" target="_blank" style="font-size:15px">{{ cur.phone }}</a></div>
+      <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Cliente desde</span><span style="font-size:15px">{{ cur.since }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Notas</span>
+        <textarea value="{{ cur.notes }}" onChange="{{ onNotes }}" rows="4" placeholder="Necesidades, procesos actuales, presupuesto…" style="width:100%;padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;line-height:1.5;resize:vertical;outline:none" style-focus="border-color:#B61C32"></textarea>
+      </div>
+    </div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;grid-column:span 2;min-width:0">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Propuestas</h2>
+      <sc-for list="{{ curProposals }}" as="p" hint-placeholder-count="2">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #F3ECEC">
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:15px">{{ p.planName }}</span><span style="font-size:13px;color:#6B5A5D">{{ p.number }} · {{ p.date }}</span><sc-if value="{{ p.needsFollow }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#8A5A0B">{{ p.followText }}<button onClick="{{ p.onFollow }}" style="cursor:pointer;background:none;border:none;padding:0;color:#B61C32;font-weight:600;font-size:13px">Recordar</button></span></sc-if></div>
+          <span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums">{{ p.totalText }}</span>
+          <select value="{{ p.status }}" onChange="{{ p.onStatus }}" style="padding:6px 10px;border-radius:999px;border:none;font-size:12px;font-weight:600;background:{{ p.pillBg }};color:{{ p.pillFg }};cursor:pointer">
+            <option>Borrador</option><option>Enviada</option><option>Aceptada</option><option>Rechazada</option>
+          </select>
+          <button onClick="{{ p.onEdit }}" style="cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-size:13px;font-weight:600;color:#1F1416" style-hover="border-color:#B61C32;color:#B61C32">Abrir</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noProposals }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:18px 0;color:#6B5A5D;font-size:15px;border-top:1px solid #F3ECEC">Este cliente aún no tiene propuestas.</p></sc-if>
+    </div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:4px;grid-column:1 / -1">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Dominio y hosting</h2>
+        <button onClick="{{ assignSvc }}" style="cursor:pointer;background:none;border:none;color:#B61C32;font-weight:600;font-size:14px">+ Asignar dominio</button></div>
+      <sc-for list="{{ curServices }}" as="v" hint-placeholder-count="1">
+        <div onClick="{{ v.onOpen }}" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;border-top:1px solid #F3ECEC" style-hover="color:#B61C32">
+          <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{ v.domain }}</span><span style="font-size:13px;color:#6B5A5D">{{ v.type }} · {{ v.amountText }}</span></div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:14px"><span style="color:{{ v.leftColor }};font-weight:600">Vence {{ v.expiresText }}</span><span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ v.pillBg }};color:{{ v.pillFg }}">{{ v.status }}</span></div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noCurServices }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:14px 16px;border-radius:10px;background:#FBF0DC;color:#8A5A0B;font-size:14px">Este cliente aún no tiene dominio ni hosting asignado.</p></sc-if>
+    </div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;grid-column:1 / -1">
+      <div style="display:flex;flex-direction:column;gap:4px;flex:1 1 300px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Portal del cliente</h2><span style="font-size:14px;color:#5B4A4D">Ve sus propuestas, pagos, accesos y fechas de renovación, y sube sus vouchers.</span><span style="font-size:13px;font-weight:600;color:{{ portalStatusColor }}">{{ portalStatus }}</span></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button onClick="{{ viewPortal }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none" style-hover="border-color:#1F1416">Ver como cliente</button><button onClick="{{ invitePortal }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Invitar al portal</button></div>
+    </div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;grid-column:1 / -1">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:16px">Historial</h2>
+      <sc-for list="{{ history }}" as="e" hint-placeholder-count="4">
+        <div style="display:grid;grid-template-columns:96px 12px minmax(0,1fr);gap:12px">
+          <span style="font-size:13px;color:#6B5A5D;font-variant-numeric:tabular-nums">{{ e.dateText }}</span>
+          <div style="display:flex;flex-direction:column;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#B61C32;margin-top:4px;flex:none"></span><span style="flex:1;width:2px;background:#EADFDF;min-height:16px"></span></div>
+          <span style="font-size:14px;padding-bottom:16px">{{ e.text }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isPropuesta }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Propuesta" style="display:flex;flex-direction:column;gap:22px;max-width:1280px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <button onClick="{{ backToClient }}" style="cursor:pointer;align-self:flex-start;background:none;border:none;padding:0;color:#B61C32;font-size:14px;font-weight:600">← {{ dClient.business }}</button>
+      <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:30px;font-weight:600;letter-spacing:-0.01em">Propuesta {{ d.number }}</h1>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button onClick="{{ saveDraft }}" style="cursor:pointer;padding:12px 20px;border-radius:999px;border:1.5px solid #D9C9CB;background:#fff;font-weight:600;font-size:15px;color:#1F1416" style-hover="border-color:#1F1416">Guardar borrador</button>
+      <button onClick="{{ printProposal }}" style="cursor:pointer;padding:12px 20px;border-radius:999px;border:1.5px solid #D9C9CB;background:#fff;font-weight:600;font-size:15px;color:#1F1416" style-hover="border-color:#1F1416">Descargar PDF</button>
+      <button onClick="{{ sendProposal }}" style="cursor:pointer;background:#B61C32;color:#fff;border:none;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px" style-hover="background:#5E0D20">Enviar al cliente</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Plan base</h2>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+          <sc-for list="{{ planCards }}" as="pc" hint-placeholder-count="3">
+            <button onClick="{{ pc.onClick }}" style="cursor:pointer;text-align:left;padding:14px;border-radius:12px;border:1.5px solid {{ pc.border }};background:{{ pc.bg }};display:flex;flex-direction:column;gap:4px;color:#1F1416">
+              <span style="font-weight:600;font-size:14px">{{ pc.name }}</span>
+              <span style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;color:#B61C32">{{ pc.priceText }}</span>
+            </button>
+          </sc-for>
+        </div>
+        <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#5B4A4D">
+          <sc-for list="{{ planIncludes }}" as="it" hint-placeholder-count="4"><li>{{ it }}</li></sc-for>
+        </ul>
+      </div>
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Adicionales</h2>
+          <button onClick="{{ addLine }}" style="cursor:pointer;background:none;border:none;color:#B61C32;font-weight:600;font-size:14px">+ Agregar ítem</button></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ catalogChips }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.onClick }}" style="cursor:pointer;padding:6px 12px;border-radius:999px;border:1px dashed #D9C9CB;background:#fff;font-size:13px;font-weight:600;color:#5B4A4D" style-hover="border-color:#B61C32;color:#B61C32">+ {{ x.label }}</button></sc-for></div>
+        <sc-for list="{{ lines }}" as="l" hint-placeholder-count="1">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 36px;gap:8px;align-items:center">
+            <input value="{{ l.desc }}" onChange="{{ l.onDesc }}" placeholder="Descripción" style="width:100%;padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;outline:none" style-focus="border-color:#B61C32">
+            <input value="{{ l.amount }}" onChange="{{ l.onAmount }}" placeholder="S/ 0" inputmode="numeric" style="width:100%;padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;text-align:right;outline:none;font-variant-numeric:tabular-nums" style-focus="border-color:#B61C32">
+            <button onClick="{{ l.onRemove }}" aria-label="Quitar" style="cursor:pointer;width:36px;height:36px;border-radius:50%;border:1px solid #EADFDF;background:#fff;color:#6B5A5D;font-size:18px;line-height:1" style-hover="color:#B61C32;border-color:#B61C32">×</button>
+          </div>
+        </sc-for>
+        <sc-if value="{{ noLines }}" hint-placeholder-val="{{ true }}"><span style="font-size:14px;color:#6B5A5D">Integraciones, módulos extra, migración de datos, etc.</span></sc-if>
+      </div>
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Condiciones</h2>
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" checked="{{ d.hosting }}" onChange="{{ toggleHosting }}" style="width:18px;height:18px;accent-color:#B61C32">Incluir administración anual de dominio y hosting</label>
+        <sc-if value="{{ d.hosting }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#5B4A4D">Monto anual (S/)<input value="{{ d.hostingAmount }}" onChange="{{ onHostingAmount }}" placeholder="Por definir" inputmode="numeric" style="width:130px;padding:9px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;text-align:right;outline:none" style-focus="border-color:#B61C32"></div>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">Descuento (%)<input value="{{ d.discount }}" onChange="{{ onDiscount }}" inputmode="numeric" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32"></label>
+          <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">Validez (días)<input value="{{ d.validity }}" onChange="{{ onValidity }}" inputmode="numeric" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32"></label>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">Notas para el cliente<textarea value="{{ d.notes }}" onChange="{{ onDNotes }}" rows="3" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;line-height:1.5;resize:vertical;outline:none;color:#1F1416" style-focus="border-color:#B61C32"></textarea></label>
+      </div>
+    </div>
+
+    <div style="position:sticky;top:24px;display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#6B5A5D">Vista previa</span>
+      <article ref="{{ articleRef }}" style="background:#fff;border:1px solid #EADFDF;border-radius:6px;box-shadow:0 12px 40px rgba(94,13,32,0.08);padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:24px;font-size:14px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+          <img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:26px;width:auto">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;color:#5B4A4D;font-size:13px"><span style="font-weight:600;color:#1F1416">{{ d.number }}</span><span>Emitida: {{ d.date }}</span><span>Válida hasta: {{ validUntil }}</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Propuesta tentativa</span>
+          <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:26px;font-weight:600;letter-spacing:-0.01em">{{ plan.name }} para {{ dClient.business }}</h2>
+          <span style="color:#5B4A4D">Atención: {{ dClient.name }}</span>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #1F1416;font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B5A5D"><span>Concepto</span><span>Monto</span></div>
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #EADFDF">
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-weight:600">{{ plan.name }}</span>
+              <ul style="margin:0;padding-left:16px;color:#5B4A4D;font-size:13px;display:flex;flex-direction:column;gap:2px"><sc-for list="{{ planIncludes }}" as="it" hint-placeholder-count="4"><li>{{ it }}</li></sc-for></ul></div>
+            <span style="font-variant-numeric:tabular-nums;white-space:nowrap">{{ planPriceText }}</span>
+          </div>
+          <sc-for list="{{ previewLines }}" as="pl" hint-placeholder-count="0">
+            <div style="display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #EADFDF"><span>{{ pl.desc }}</span><span style="font-variant-numeric:tabular-nums;white-space:nowrap">{{ pl.amountText }}</span></div>
+          </sc-for>
+          <div style="display:flex;flex-direction:column;gap:6px;padding-top:14px;align-self:flex-end;min-width:240px">
+            <div style="display:flex;justify-content:space-between;color:#5B4A4D"><span>Subtotal</span><span style="font-variant-numeric:tabular-nums">{{ subtotalText }}</span></div>
+            <sc-if value="{{ hasDiscount }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;color:#5B4A4D"><span>Descuento {{ d.discount }}%</span><span style="font-variant-numeric:tabular-nums">− {{ discountText }}</span></div></sc-if>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:8px;border-top:1px solid #1F1416"><span style="font-weight:600">Total (pago único)</span><span style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:600;color:#5E0D20;font-variant-numeric:tabular-nums">{{ totalText }}</span></div>
+          </div>
+        </div>
+        <sc-if value="{{ d.hosting }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;justify-content:space-between;gap:16px;padding:14px 16px;background:#F6E9EA;border-radius:10px;color:#5E0D20"><span>Administración anual de dominio y hosting</span><span style="font-weight:600;white-space:nowrap">{{ hostingText }}</span></div>
+        </sc-if>
+        <sc-if value="{{ hasNotes }}" hint-placeholder-val="{{ true }}"><p style="margin:0;color:#5B4A4D;line-height:1.6;white-space:pre-wrap">{{ d.notes }}</p></sc-if>
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #EADFDF;font-size:13px;color:#6B5A5D"><span>atencion@trepstom.com</span><span>+51 998 905 385</span><span>trepstom.com</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isConsultas }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Consultas" style="display:flex;flex-direction:column;gap:20px;max-width:1280px">
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Consultas</h1>
+    <span style="font-size:15px;color:#5B4A4D">Mensajes recibidos desde el formulario, la calculadora y la agenda de la web.</span>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <sc-for list="{{ inqTabs }}" as="t" hint-placeholder-count="4">
+      <button onClick="{{ t.onClick }}" style="cursor:pointer;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid {{ t.border }};background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }} · {{ t.count }}</button>
+    </sc-for>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+    <div style="flex:1 1 300px;max-width:380px;background:#fff;border:1px solid #EADFDF;border-radius:16px;overflow:hidden;display:flex;flex-direction:column">
+      <sc-for list="{{ inqList }}" as="q" hint-placeholder-count="5">
+        <button onClick="{{ q.onClick }}" style="cursor:pointer;text-align:left;border:none;border-bottom:1px solid #F3ECEC;border-left:3px solid {{ q.edge }};background:{{ q.bg }};padding:14px 16px;display:flex;flex-direction:column;gap:4px;color:#1F1416" style-hover="background:#FBF6F6">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><span style="font-weight:{{ q.weight }};font-size:15px">{{ q.name }}</span><span style="font-size:12px;color:#6B5A5D;white-space:nowrap">{{ q.date }}</span></div>
+          <span style="font-size:12px;font-weight:600;color:#B61C32">{{ q.source }} · {{ q.rubro }}</span>
+          <span style="font-size:13px;color:#5B4A4D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ q.message }}</span>
+        </button>
+      </sc-for>
+      <sc-if value="{{ noInq }}" hint-placeholder-val="{{ false }}"><div style="padding:32px 16px;text-align:center;color:#6B5A5D;font-size:14px">Sin consultas en esta bandeja.</div></sc-if>
+    </div>
+
+    <sc-if value="{{ hasInq }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;gap:20px;flex:999 1 420px;min-width:0">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:24px;font-weight:600">{{ q.name }}</h2>
+          <span style="color:#5B4A4D;font-size:15px">{{ q.business }}</span>
+        </div>
+        <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ q.pillBg }};color:{{ q.pillFg }}">{{ q.status }}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:16px 0;border-top:1px solid #F3ECEC;border-bottom:1px solid #F3ECEC">
+        <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Correo</span><a href="mailto:{{ q.email }}" style="font-size:14px;overflow:hidden;text-overflow:ellipsis">{{ q.email }}</a></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Teléfono</span><span style="font-size:14px">{{ q.phone }}</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Origen</span><span style="font-size:14px">{{ q.source }}</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Recibido</span><span style="font-size:14px">{{ q.fullDate }}</span></div>
+      </div>
+      <p style="margin:0;font-size:16px;line-height:1.65;white-space:pre-wrap;text-wrap:pretty">{{ q.message }}</p>
+      <sc-for list="{{ q.replies }}" as="r" hint-placeholder-count="0">
+        <div style="background:#FBF8F7;border:1px solid #EADFDF;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:12px;font-weight:600;color:#6B5A5D">Tu respuesta · {{ r.date }}</span>
+          <span style="font-size:14px;line-height:1.6;white-space:pre-wrap">{{ r.text }}</span>
+        </div>
+      </sc-for>
+      <sc-if value="{{ replyOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <textarea value="{{ replyText }}" onChange="{{ onReply }}" rows="5" placeholder="Escribe tu respuesta…" style="width:100%;padding:12px 14px;border:1px solid #D9C9CB;border-radius:12px;font-size:14px;line-height:1.6;resize:vertical;outline:none" style-focus="border-color:#B61C32"></textarea>
+          <div style="display:flex;gap:10px;justify-content:flex-end">
+            <button onClick="{{ cancelReply }}" style="cursor:pointer;padding:10px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none">Cancelar</button>
+            <button onClick="{{ sendReply }}" style="cursor:pointer;padding:10px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Enviar respuesta</button>
+          </div>
+        </div>
+      </sc-if>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <sc-if value="{{ showReplyBtn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ openReply }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Responder por correo</button></sc-if>
+        <a href="{{ q.waLink }}" target="_blank" style="padding:11px 18px;border-radius:999px;border:1.5px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416" style-hover="border-color:#1F1416;color:#1F1416">WhatsApp</a>
+        <sc-if value="{{ q.canConvert }}" hint-placeholder-val="{{ true }}"><button onClick="{{ convert }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1.5px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416" style-hover="border-color:#1F1416">Convertir en cliente</button></sc-if>
+        <sc-if value="{{ q.isClient }}" hint-placeholder-val="{{ false }}"><button onClick="{{ viewClient }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1.5px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416" style-hover="border-color:#1F1416">Ver cliente</button></sc-if>
+        <button onClick="{{ toggleArchive }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:none;font-weight:600;font-size:14px;color:#6B5A5D;margin-left:auto" style-hover="color:#B61C32">{{ archiveLabel }}</button>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isDominios }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Dominio y hosting" style="display:flex;flex-direction:column;gap:20px;max-width:1200px">
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Dominio y hosting</h1>
+    <span style="font-size:15px;color:#5B4A4D">Renovaciones anuales administradas por Trepstom. Se marcan como “Por vencer” 30 días antes.</span>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <sc-for list="{{ svcTabs }}" as="t" hint-placeholder-count="3">
+      <button onClick="{{ t.onClick }}" style="cursor:pointer;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid {{ t.border }};background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }} · {{ t.count }}</button>
+    </sc-for>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;overflow:hidden">
+    <sc-for list="{{ svcList }}" as="v" hint-placeholder-count="3">
+      <div onClick="{{ v.onOpen }}" style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:16px 20px;border-bottom:1px solid #F3ECEC;font-size:14px" style-hover="background:#FBF6F6">
+        <div style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{ v.domain }}</span><span style="color:#6B5A5D">{{ v.clientName }} · {{ v.type }}</span></div>
+        <div style="flex:1 1 150px;display:flex;flex-direction:column;gap:2px"><span>Vence {{ v.expiresText }}</span><span style="font-size:13px;font-weight:600;color:{{ v.leftColor }}">{{ v.leftText }}</span></div>
+        <div style="flex:1 1 170px;display:flex;flex-direction:column;gap:2px;font-size:13px"><span style="color:#5B4A4D">{{ v.amountText }} · {{ v.lastAlertText }}</span><span style="color:{{ v.payColor }}">{{ v.payText }}</span></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-left:auto;flex:none">
+          <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ v.pillBg }};color:{{ v.pillFg }}">{{ v.status }}</span>
+          <button onClick="{{ v.onAlert }}" style="cursor:pointer;padding:8px 16px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-size:13px;font-weight:600;white-space:nowrap" style-hover="background:#5E0D20">Alertar</button>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ noSvc }}" hint-placeholder-val="{{ false }}"><div style="padding:40px 20px;text-align:center;color:#6B5A5D;font-size:15px">No hay servicios en esta lista.</div></sc-if>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isDominio }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Detalle dominio" style="display:flex;flex-direction:column;gap:22px;max-width:1100px">
+  <button onClick="{{ backToDominios }}" style="cursor:pointer;align-self:flex-start;background:none;border:none;padding:0;color:#B61C32;font-size:14px;font-weight:600">← Dominio y hosting</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">{{ sv.domain }}</h1>
+        <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ sv.pillBg }};color:{{ sv.pillFg }}">{{ sv.status }}</span>
+      </div>
+      <button onClick="{{ svcClient }}" style="cursor:pointer;align-self:flex-start;background:none;border:none;padding:0;font-size:15px;color:#5B4A4D" style-hover="color:#B61C32">{{ sv.type }} · {{ sv.clientName }} · {{ sv.contact }}</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button onClick="{{ openPay }}" style="cursor:pointer;padding:12px 20px;border-radius:999px;border:1.5px solid #D9C9CB;background:#fff;font-weight:600;font-size:15px;color:#1F1416" style-hover="border-color:#1F1416">Registrar pago</button>
+      <button onClick="{{ alertCurrent }}" style="cursor:pointer;background:#B61C32;color:#fff;border:none;padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px" style-hover="background:#5E0D20">Alertar al cliente</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Vence</span><span style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">{{ sv.expiresText }}</span><span style="font-size:13px;font-weight:600;color:{{ sv.leftColor }}">{{ sv.leftText }}</span></div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Renovación</span><span style="font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">{{ sv.amountText }}</span></div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Alertas enviadas</span>
+      <sc-for list="{{ sv.alertsView }}" as="a" hint-placeholder-count="1"><span style="font-size:14px">{{ a.dateText }} · {{ a.channels }}</span></sc-for>
+      <sc-if value="{{ sv.noAlerts }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#6B5A5D">Ninguna todavía</span></sc-if>
+    </div>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Accesos y manuales</h2><span style="font-size:13px;font-weight:600;color:{{ accStatusColor }}">{{ accStatusText }}</span></div>
+      <sc-if value="{{ canPasswords }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button onClick="{{ togglePass }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none" style-hover="border-color:#1F1416">{{ passLabel }}</button>
+        <button onClick="{{ openAccess }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Enviar accesos</button>
+      </div></sc-if>
+    </div>
+    <sc-if value="{{ canPasswords }}" hint-placeholder-val="{{ true }}"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px">
+      <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">cPanel</span>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">URL de acceso<input value="{{ acc.cpanelUrl }}" onChange="{{ onAcc_cpanelUrl }}" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Usuario<input value="{{ acc.cpanelUser }}" onChange="{{ onAcc_cpanelUser }}" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Contraseña<input type="{{ passType }}" value="{{ acc.cpanelPass }}" onChange="{{ onAcc_cpanelPass }}" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label></div>
+      <div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Webmail</span>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">URL de acceso<input value="{{ acc.webmailUrl }}" onChange="{{ onAcc_webmailUrl }}" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Cuenta de correo<input value="{{ acc.mailUser }}" onChange="{{ onAcc_mailUser }}" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Contraseña<input type="{{ passType }}" value="{{ acc.mailPass }}" onChange="{{ onAcc_mailPass }}" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label></div>
+    </div></sc-if>
+    <sc-if value="{{ noPasswords }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:14px 16px;border-radius:10px;background:#F0EBEB;color:#5B4A4D;font-size:14px">Tu rol no tiene permiso para ver ni enviar contraseñas.</p></sc-if>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:4px">
+    <h2 style="margin:0 0 8px;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Pagos por año</h2>
+    <div style="display:flex;flex-direction:column">
+      <sc-for list="{{ payments }}" as="p" hint-placeholder-count="2">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:14px 0;border-top:1px solid #F3ECEC;font-size:14px">
+          <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">{{ p.period }}</span><span style="font-size:13px;color:#5B4A4D">{{ p.amountText }} · Pagado el {{ p.dateText }} · {{ p.method }}</span></div>
+          <button onClick="{{ p.onView }}" style="cursor:pointer;max-width:220px;background:none;border:none;padding:0;text-align:left;color:#B61C32;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" style-hover="color:#5E0D20">{{ p.voucher.name }}</button>
+          <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex:none">
+            <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ p.pillBg }};color:{{ p.pillFg }}">{{ p.statusLabel }}</span>
+            <sc-if value="{{ p.canVerify }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.onVerify }}" style="cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid #1E6B3F;background:#fff;color:#1E6B3F;font-size:12px;font-weight:600;white-space:nowrap" style-hover="background:#E5F2EA">Verificar</button></sc-if>
+          </div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noPayments }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:18px 0;color:#6B5A5D;font-size:15px">Sin pagos registrados.</p></sc-if>
+    </div>
+  </div>
+</section>
+</sc-if>
+<sc-if value="{{ isInicio }}" hint-placeholder-val="{{ true }}">
+<section data-screen-label="Inicio" style="display:flex;flex-direction:column;gap:24px;max-width:1200px">
+  <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Hola, {{ me.first }}</h1><span style="font-size:15px;color:#5B4A4D">{{ todayText }}</span></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;padding:18px;display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">{{ k.label }}</span>
+        <span style="font-family:'Outfit',sans-serif;font-size:30px;font-weight:600;letter-spacing:-0.01em;font-variant-numeric:tabular-nums">{{ k.value }}</span>
+        <span style="font-size:13px;color:#6B5A5D">{{ k.sub }}</span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start">
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px">Requiere atención · {{ attnCount }}</h2>
+      <sc-for list="{{ attn }}" as="a" hint-placeholder-count="5">
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #F3ECEC">
+          <span style="flex:none;width:88px;text-align:center;padding:4px 0;border-radius:999px;font-size:11px;font-weight:600;background:{{ a.tagBg }};color:{{ a.tagFg }}">{{ a.tag }}</span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:14px">{{ a.title }}</span><span style="font-size:13px;color:#6B5A5D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ a.sub }}</span></div>
+          <button onClick="{{ a.onAction }}" style="flex:none;cursor:pointer;padding:7px 14px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-size:13px;font-weight:600;color:#1F1416" style-hover="border-color:#B61C32;color:#B61C32">{{ a.action }}</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{ noAttn }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px 0;color:#6B5A5D;font-size:15px;border-top:1px solid #F3ECEC">Todo al día.</p></sc-if>
+    </div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px">Actividad reciente</h2>
+      <sc-for list="{{ activity }}" as="e" hint-placeholder-count="6">
+        <div style="display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid #F3ECEC"><span style="font-size:14px">{{ e.text }}</span><span style="font-size:12px;color:#6B5A5D">{{ e.clientName }} · {{ e.dateText }}</span></div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isProyectos }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Proyectos" style="display:flex;flex-direction:column;gap:20px;max-width:1200px">
+  <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Proyectos</h1><span style="font-size:15px;color:#5B4A4D">Se crean automáticamente cuando marcas una propuesta como aceptada.</span></div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;overflow:hidden">
+    <sc-for list="{{ projList }}" as="r" hint-placeholder-count="2">
+      <div onClick="{{ r.onOpen }}" style="cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:18px 20px;border-bottom:1px solid #F3ECEC" style-hover="background:#FBF6F6">
+        <div style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{ r.name }}</span><span style="font-size:14px;color:#6B5A5D">{{ r.clientName }}</span></div>
+        <div style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px"><div style="height:8px;border-radius:999px;background:#F3ECEC;overflow:hidden"><div style="height:100%;width:{{ r.barW }};background:#1E6B3F;border-radius:999px"></div></div><span style="font-size:13px;color:#5B4A4D">Cobrado {{ r.paidText }} de {{ r.totalText }}</span></div>
+        <div style="flex:0 0 110px;display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Saldo</span><span style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums">{{ r.saldoText }}</span></div>
+        <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;margin-left:auto;background:{{ r.pillBg }};color:{{ r.pillFg }}">{{ r.statusLabel }}</span>
+      </div>
+    </sc-for>
+    <sc-if value="{{ noProj }}" hint-placeholder-val="{{ false }}"><div style="padding:40px 20px;text-align:center;color:#6B5A5D;font-size:15px">Aún no hay proyectos.</div></sc-if>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isProyecto }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Detalle proyecto" style="display:flex;flex-direction:column;gap:22px;max-width:1100px">
+  <button onClick="{{ backToProyectos }}" style="cursor:pointer;align-self:flex-start;background:none;border:none;padding:0;color:#B61C32;font-size:14px;font-weight:600">← Proyectos</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">{{ pj.name }}</h1><span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ pj.pillBg }};color:{{ pj.pillFg }}">{{ pj.statusLabel }}</span></div>
+      <button onClick="{{ projClient }}" style="cursor:pointer;align-self:flex-start;background:none;border:none;padding:0;font-size:15px;color:#5B4A4D" style-hover="color:#B61C32">{{ pj.clientName }}</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button onClick="{{ sendWelcome }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none" style-hover="border-color:#1F1416">Enviar bienvenida</button>
+      <button onClick="{{ cobrarSaldo }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none" style-hover="border-color:#1F1416">Cobrar saldo</button>
+      <button onClick="{{ openProjPay }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Registrar cobro</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;padding:18px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Total</span><span style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:600">{{ pj.totalText }}</span></div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;padding:18px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Cobrado</span><span style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:600;color:#1E6B3F">{{ pj.paidText }}</span><span style="font-size:13px;color:#6B5A5D">{{ pj.pendText }}</span></div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;padding:18px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Saldo</span><span style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:600;color:#5E0D20">{{ pj.saldoText }}</span></div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;padding:18px;display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Estado</span><select value="{{ pj.status }}" onChange="{{ onProjStatus }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%"><option>En curso</option><option>Entregado</option></select></div>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column">
+    <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px">Cobros</h2>
+    <sc-for list="{{ projPayments }}" as="p" hint-placeholder-count="2">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:14px 0;border-top:1px solid #F3ECEC;font-size:14px">
+        <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">{{ p.concept }}</span><span style="font-size:13px;color:#5B4A4D">{{ p.amountText }} · Pagado el {{ p.dateText }} · {{ p.method }}</span></div>
+        <button onClick="{{ p.onView }}" style="cursor:pointer;max-width:220px;background:none;border:none;padding:0;text-align:left;color:#B61C32;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" style-hover="color:#5E0D20">{{ p.voucher.name }}</button>
+        <div style="display:flex;gap:8px;align-items:center;margin-left:auto;flex:none">
+          <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ p.pillBg }};color:{{ p.pillFg }}">{{ p.statusLabel }}</span>
+          <sc-if value="{{ p.canVerify }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.onVerify }}" style="cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid #1E6B3F;background:#fff;color:#1E6B3F;font-size:12px;font-weight:600;white-space:nowrap" style-hover="background:#E5F2EA">Verificar</button></sc-if>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ noProjPayments }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px 0;color:#6B5A5D;font-size:15px;border-top:1px solid #F3ECEC">Sin cobros registrados.</p></sc-if>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isPlantillas }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Plantillas" style="display:flex;flex-direction:column;gap:20px;max-width:1200px">
+  <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Plantillas de mensajes</h1><span style="font-size:15px;color:#5B4A4D;max-width:720px;text-wrap:pretty">Se usan al enviar alertas, accesos, recordatorios y cobros. Las palabras entre llaves se reemplazan con los datos de cada cliente.</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;padding:8px;flex:1 1 240px;max-width:320px;display:flex;flex-direction:column;gap:2px">
+      <sc-for list="{{ tplList }}" as="t" hint-placeholder-count="5">
+        <button onClick="{{ t.onClick }}" style="cursor:pointer;text-align:left;padding:12px 14px;border-radius:10px;border:none;background:{{ t.bg }};color:{{ t.fg }};display:flex;flex-direction:column;gap:2px" style-hover="background:#F6E9EA"><span style="font-weight:600;font-size:14px">{{ t.name }}</span><span style="font-size:12px;color:#6B5A5D">{{ t.desc }}</span></button>
+      </sc-for>
+    </div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;flex-direction:column;gap:2px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;font-size:20px">{{ tpl.name }}</h2><span style="font-size:13px;color:#6B5A5D">Se usa en: {{ tpl.desc }}</span></div>
+      <textarea value="{{ tpl.text }}" onChange="{{ onTplText }}" rows="12" style="width:100%;padding:14px 16px;border:1px solid #D9C9CB;border-radius:12px;font-size:14px;line-height:1.6;resize:vertical;outline:none" style-focus="border-color:#B61C32"></textarea>
+      <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:#5B4A4D">Variables disponibles (clic para insertar)</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ tplVars }}" as="v" hint-placeholder-count="4"><button onClick="{{ v.onClick }}" style="cursor:pointer;padding:6px 12px;border-radius:999px;border:1px solid #EADFDF;background:#FBF8F7;font-size:13px;font-weight:600;color:#5E0D20;font-family:ui-monospace,monospace" style-hover="border-color:#B61C32">{{ v.label }}</button></sc-for></div>
+      </div>
+      <span style="font-size:13px;color:#6B5A5D">Los cambios se guardan automáticamente.</span>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isUsuarios }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Usuarios" style="display:flex;flex-direction:column;gap:20px;max-width:1000px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Usuarios y permisos</h1><span style="font-size:15px;color:#5B4A4D">Cada usuario ve solo los módulos que permite su rol.</span></div>
+    <button onClick="{{ openInvite }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none;padding:12px 20px;font-size:15px" style-hover="background:#5E0D20">Invitar usuario</button>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column">
+    <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px">Equipo</h2>
+    <sc-for list="{{ userList }}" as="u" hint-placeholder-count="3">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0;border-top:1px solid #F3ECEC">
+        <span style="width:36px;height:36px;border-radius:50%;background:#F6E9EA;color:#5E0D20;font-family:'Outfit',sans-serif;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none">{{ u.initial }}</span>
+        <div style="flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{ u.name }}</span><span style="font-size:13px;color:#6B5A5D">{{ u.email }}</span></div>
+        <sc-if value="{{ u.notOwner }}" hint-placeholder-val="{{ true }}"><select value="{{ u.role }}" onChange="{{ u.onRole }}" style="padding:8px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;background:#fff;color:#1F1416"><option>Administrador</option><option>Ventas</option><option>Soporte</option></select></sc-if>
+        <sc-if value="{{ u.isOwner }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;font-weight:600;padding:8px 0">Administrador (titular)</span></sc-if>
+        <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ u.pillBg }};color:{{ u.pillFg }}">{{ u.status }}</span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;overflow-x:auto">
+    <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:12px">Permisos por rol</h2>
+    <div style="min-width:520px;display:flex;flex-direction:column">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) repeat(3,110px);gap:8px;padding:10px 0;border-bottom:1px solid #EADFDF;font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em"><span>Permiso</span><span style="text-align:center">Administrador</span><span style="text-align:center">Ventas</span><span style="text-align:center">Soporte</span></div>
+      <sc-for list="{{ permRows }}" as="row" hint-placeholder-count="6">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) repeat(3,110px);gap:8px;padding:12px 0;border-bottom:1px solid #F3ECEC;align-items:center;font-size:14px">
+          <span>{{ row.label }}</span>
+          <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3"><div style="display:flex;justify-content:center"><input type="checkbox" checked="{{ c.checked }}" disabled="{{ c.disabled }}" onChange="{{ c.onChange }}" style="width:18px;height:18px;accent-color:#B61C32;cursor:pointer"></div></sc-for>
+        </div>
+      </sc-for>
+    </div>
+    <span style="font-size:13px;color:#6B5A5D;padding-top:12px">Usa “Vista previa como” en el menú lateral para revisar qué ve cada rol.</span>
+  </div>
+</section>
+</sc-if>
+<sc-if value="{{ isIngresos }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Ingresos" style="display:flex;flex-direction:column;gap:20px;max-width:1200px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Ingresos</h1><span style="font-size:15px;color:#5B4A4D">Solo cuenta cobros con voucher verificado.</span></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div style="display:flex;gap:6px"><sc-for list="{{ yearBtns }}" as="y" hint-placeholder-count="2"><button onClick="{{ y.onClick }}" style="cursor:pointer;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid {{ y.border }};background:{{ y.bg }};color:{{ y.fg }}">{{ y.label }}</button></sc-for></div>
+      <button onClick="{{ exportCsv }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none" style-hover="border-color:#1F1416">Exportar a Excel</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px">
+    <sc-for list="{{ incKpis }}" as="k" hint-placeholder-count="4">
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;padding:18px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">{{ k.label }}</span><span style="font-family:'Outfit',sans-serif;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums">{{ k.value }}</span><span style="font-size:13px;color:#6B5A5D">{{ k.sub }}</span></div>
+    </sc-for>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Por mes</h2>
+      <div style="display:flex;gap:16px;font-size:13px;color:#5B4A4D"><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#B61C32"></span>Proyectos</span><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#E8B4BB"></span>Renovaciones</span></div></div>
+    <div style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end">
+      <sc-for list="{{ incBars }}" as="b" hint-placeholder-count="12">
+        <div title="{{ b.tip }}" style="display:flex;flex-direction:column;gap:6px;align-items:stretch">
+          <div style="height:200px;display:flex;flex-direction:column;justify-content:flex-end;background:#FBF8F7;border-radius:6px;overflow:hidden"><div style="height:{{ b.renH }};background:#E8B4BB"></div><div style="height:{{ b.projH }};background:#B61C32"></div></div>
+          <span style="font-size:12px;color:#6B5A5D;text-align:center">{{ b.label }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <span style="font-size:13px;color:#6B5A5D">{{ avgText }}</span>
+  </div>
+  <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;overflow-x:auto">
+    <div style="min-width:480px;display:flex;flex-direction:column">
+      <div style="display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:12px;padding:0 0 10px;border-bottom:1px solid #EADFDF;font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em"><span>Mes</span><span style="text-align:right">Proyectos</span><span style="text-align:right">Renovaciones</span><span style="text-align:right">Total</span></div>
+      <sc-for list="{{ incRows }}" as="r" hint-placeholder-count="3">
+        <div style="display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:12px;padding:12px 0;border-bottom:1px solid #F3ECEC;font-size:14px;font-variant-numeric:tabular-nums"><span style="font-weight:600">{{ r.label }}</span><span style="text-align:right">{{ r.projText }}</span><span style="text-align:right">{{ r.renText }}</span><span style="text-align:right;font-weight:600">{{ r.totalText }}</span></div>
+      </sc-for>
+      <sc-if value="{{ noIncome }}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:18px 0;color:#6B5A5D;font-size:15px">Sin ingresos verificados en este año.</p></sc-if>
+    </div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{ isCatalogo }}" hint-placeholder-val="{{ false }}">
+<section data-screen-label="Catálogo" style="display:flex;flex-direction:column;gap:20px;max-width:1200px">
+  <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Catálogo de servicios</h1><span style="font-size:15px;color:#5B4A4D;max-width:720px;text-wrap:pretty">Precios base para las propuestas nuevas. Las propuestas ya guardadas conservan el precio con el que se crearon.</span></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px">
+    <sc-for list="{{ planCat }}" as="p" hint-placeholder-count="3">
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">{{ p.name }}</h2>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Precio (S/)<input value="{{ p.priceStr }}" onChange="{{ p.onPrice }}" inputmode="numeric" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%;font-family:'Outfit',sans-serif;font-size:20px;font-weight:600;color:#B61C32" style-focus="border-color:#B61C32"></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Incluye (uno por línea)<textarea value="{{ p.itemsText }}" onChange="{{ p.onItems }}" rows="5" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%;line-height:1.6;resize:vertical" style-focus="border-color:#B61C32"></textarea></label>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start">
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Adicionales</h2><button onClick="{{ addExtra }}" style="cursor:pointer;background:none;border:none;color:#B61C32;font-weight:600;font-size:14px">+ Agregar adicional</button></div>
+      <sc-for list="{{ extrasList }}" as="x" hint-placeholder-count="4">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px 36px;gap:8px;align-items:center">
+          <input value="{{ x.name }}" onChange="{{ x.onName }}" placeholder="Nombre del adicional" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32">
+          <input value="{{ x.priceStr }}" onChange="{{ x.onPrice }}" inputmode="numeric" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%;text-align:right" style-focus="border-color:#B61C32">
+          <button onClick="{{ x.onRemove }}" aria-label="Quitar" style="cursor:pointer;width:36px;height:36px;border-radius:50%;border:1px solid #EADFDF;background:#fff;color:#6B5A5D;font-size:18px" style-hover="color:#B61C32;border-color:#B61C32">×</button>
+        </div>
+      </sc-for>
+      <span style="font-size:13px;color:#6B5A5D">Aparecen como botones al armar una propuesta.</span>
+    </div>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">Dominio y hosting</h2>
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Renovación anual por defecto (S/)<input value="{{ hostingPriceStr }}" onChange="{{ onHostingPrice }}" inputmode="numeric" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label>
+      <span style="font-size:13px;color:#6B5A5D">Se usa al asignar un dominio nuevo y en el bloque de hosting de las propuestas.</span>
+    </div>
+  </div>
+</section>
+</sc-if>
+</main>
+</sc-if>
+<sc-if value="{{ isPortal }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Portal del cliente" style="flex:1;min-width:0;min-height:100vh;background:#FBF8F7;display:flex;flex-direction:column">
+  <div style="background:#1F1416;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px"><span>Vista previa del portal de {{ pc.business }}</span><button onClick="{{ portalBack }}" style="cursor:pointer;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.4);background:transparent;color:#fff;font-size:13px;font-weight:600">Volver al panel</button></div>
+  <header style="background:#fff;border-bottom:1px solid #EADFDF"><div style="max-width:960px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px"><img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:26px;width:auto"><span style="font-size:14px;color:#5B4A4D">{{ pc.name }} · <span style="color:#B61C32;font-weight:600">Salir</span></span></div></header>
+  <div style="max-width:960px;width:100%;margin:0 auto;padding:32px 20px 64px;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;flex-direction:column;gap:4px"><h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:32px;font-weight:600;letter-spacing:-0.01em">Hola, {{ pc.first }}</h1><span style="font-size:16px;color:#5B4A4D">Aquí tienes todo lo de {{ pc.business }} con Trepstom.</span></div>
+    <sc-for list="{{ pServices }}" as="v" hint-placeholder-count="1">
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+          <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#6B5A5D;font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Tu {{ v.type }}</span><span style="font-family:'Outfit',sans-serif;font-size:24px;font-weight:600">{{ v.domain }}</span><span style="font-size:14px;color:#5B4A4D">Vence el {{ v.expiresText }} · <span style="font-weight:600;color:{{ v.leftColor }}">{{ v.leftText }}</span> · {{ v.amountText }}</span></div>
+          <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ v.pillBg }};color:{{ v.pillFg }}">{{ v.status }}</span>
+        </div>
+        <sc-if value="{{ v.noPending }}" hint-placeholder-val="{{ true }}"><button onClick="{{ v.onUpload }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none;align-self:flex-start" style-hover="background:#5E0D20">Subir voucher de renovación</button></sc-if>
+        <sc-if value="{{ v.hasPending }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;padding:10px 14px;border-radius:10px;background:#FBF0DC;color:#8A5A0B;font-size:14px;font-weight:600">Recibimos tu voucher. Lo estamos verificando.</span></sc-if>
+        <sc-if value="{{ v.hasAccess }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid #EADFDF">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-weight:600;font-size:15px">Tus accesos</span><button onClick="{{ togglePortalPass }}" style="cursor:pointer;background:none;border:none;color:#B61C32;font-weight:600;font-size:13px">{{ portalPassLabel }}</button></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px">
+              <div style="display:flex;flex-direction:column"><span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32;padding-bottom:4px">cPanel</span><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid #F3ECEC"><span style="color:#6B5A5D">Enlace</span><span style="font-weight:600;text-align:right;overflow-wrap:anywhere">{{ v.cpUrl }}</span></div><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid #F3ECEC"><span style="color:#6B5A5D">Usuario</span><span style="font-weight:600;text-align:right;overflow-wrap:anywhere">{{ v.cpUser }}</span></div><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid #F3ECEC"><span style="color:#6B5A5D">Contraseña</span><span style="font-weight:600;text-align:right;overflow-wrap:anywhere">{{ v.cpPass }}</span></div></div>
+              <div style="display:flex;flex-direction:column"><span style="font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32;padding-bottom:4px">Webmail</span><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid #F3ECEC"><span style="color:#6B5A5D">Enlace</span><span style="font-weight:600;text-align:right;overflow-wrap:anywhere">{{ v.wmUrl }}</span></div><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid #F3ECEC"><span style="color:#6B5A5D">Correo</span><span style="font-weight:600;text-align:right;overflow-wrap:anywhere">{{ v.wmUser }}</span></div><div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:6px 0;border-bottom:1px solid #F3ECEC"><span style="color:#6B5A5D">Contraseña</span><span style="font-weight:600;text-align:right;overflow-wrap:anywhere">{{ v.wmPass }}</span></div></div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+    <sc-if value="{{ hasPProjects }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:4px">
+        <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px">Tu proyecto</h2>
+        <sc-for list="{{ pProjects }}" as="r" hint-placeholder-count="1">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px 0;border-top:1px solid #F3ECEC">
+            <div style="flex:1 1 240px;display:flex;flex-direction:column;gap:8px"><span style="font-weight:600;font-size:15px">{{ r.name }}</span><div style="height:8px;border-radius:999px;background:#F3ECEC;overflow:hidden"><div style="height:100%;width:{{ r.barW }};background:#1E6B3F"></div></div><span style="font-size:13px;color:#5B4A4D">Pagado {{ r.paidText }} de {{ r.totalText }} · Saldo {{ r.saldoText }}</span></div>
+            <sc-if value="{{ r.canUpload }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.onUpload }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Subir voucher</button></sc-if>
+            <sc-if value="{{ r.inReview }}" hint-placeholder-val="{{ false }}"><span style="padding:8px 12px;border-radius:10px;background:#FBF0DC;color:#8A5A0B;font-size:13px;font-weight:600">Voucher en revisión</span></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasPProposals }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:4px">
+        <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px">Propuestas</h2>
+        <sc-for list="{{ pProposals }}" as="p" hint-placeholder-count="1">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 0;border-top:1px solid #F3ECEC">
+            <div style="flex:1 1 200px;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{ p.planName }}</span><span style="font-size:13px;color:#6B5A5D">{{ p.number }}</span></div>
+            <span style="font-family:'Outfit',sans-serif;font-size:18px;font-weight:600">{{ p.totalText }}</span>
+            <span style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:{{ p.pillBg }};color:{{ p.pillFg }}">{{ p.status }}</span>
+            <sc-if value="{{ p.canAccept }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.onAccept }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Aceptar propuesta</button></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <div style="background:#fff;border:1px solid #EADFDF;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:4px">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:8px">Manuales</h2>
+      <sc-for list="{{ pManuals }}" as="m" hint-placeholder-count="3">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #F3ECEC;font-size:14px"><span>{{ m.name }}</span><button onClick="{{ m.onDownload }}" style="cursor:pointer;background:none;border:none;color:#B61C32;font-weight:600;font-size:14px">Descargar</button></div>
+      </sc-for>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px;border-radius:16px;background:#5E0D20;color:#fff"><span style="font-size:15px">¿Tienes dudas? Escríbenos.</span><a href="https://wa.me/51998905385" target="_blank" style="padding:10px 18px;border-radius:999px;background:#fff;color:#5E0D20;font-weight:600;font-size:14px" style-hover="background:#F6E9EA;color:#5E0D20">WhatsApp +51 998 905 385</a></div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeModal }}" style="position:fixed;inset:0;background:rgba(31,20,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+  <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:520px;max-height:calc(100vh - 40px);overflow-y:auto;display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0 0 4px;font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">{{ modalTitle }}</h2>
+    <sc-if value="{{ isQuick }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#6B5A5D;margin-top:-8px">Para alguien que aún no te escribió desde la web. Solo necesitas su nombre y negocio.</span></sc-if>
+    <sc-for list="{{ formFields }}" as="f" hint-placeholder-count="4">
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">{{ f.label }}<input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32"></label>
+    </sc-for>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">Rubro
+      <select value="{{ form.rubro }}" onChange="{{ onFormRubro }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;background:#fff;color:#1F1416">
+        <option>Gimnasio</option><option>Repostería</option><option>Veterinaria</option><option>E-commerce</option><option>Otro</option>
+      </select>
+    </label>
+    <sc-if value="{{ notQuick }}" hint-placeholder-val="{{ true }}">
+    <div style="border-top:1px solid #EADFDF;padding-top:14px;display:flex;flex-direction:column;gap:12px">
+      <span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16px">Dominio y hosting</span>
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Dominio<input value="{{ form.domain }}" onChange="{{ onFDomain }}" placeholder="minegocio.pe" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Servicio<select value="{{ form.type }}" onChange="{{ onFType }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%"><option>Dominio + hosting</option><option>Solo dominio</option><option>Solo hosting</option></select></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Vence<input type="date" value="{{ form.expires }}" onChange="{{ onFExpires }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%;padding:10px 12px" style-focus="border-color:#B61C32"></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Monto anual (S/)<input value="{{ form.amount }}" onChange="{{ onFAmount }}" inputmode="numeric" placeholder="0" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label>
+      </div>
+    </div>
+    </sc-if>
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:6px">
+      <button onClick="{{ closeModal }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none">Cancelar</button>
+      <button onClick="{{ saveClient }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">{{ saveLabel }}</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ svcFormOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSvcForm }}" style="position:fixed;inset:0;background:rgba(31,20,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+  <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0 0 4px;font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">Asignar dominio · {{ cur.business }}</h2>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Dominio<input value="{{ sf.domain }}" onChange="{{ onSfDomain }}" placeholder="minegocio.pe" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Servicio<select value="{{ sf.type }}" onChange="{{ onSfType }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%"><option>Dominio + hosting</option><option>Solo dominio</option><option>Solo hosting</option></select></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Vence<input type="date" value="{{ sf.expires }}" onChange="{{ onSfExpires }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%;padding:10px 12px" style-focus="border-color:#B61C32"></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Monto anual (S/)<input value="{{ sf.amount }}" onChange="{{ onSfAmount }}" inputmode="numeric" placeholder="0" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label>
+      </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:6px">
+      <button onClick="{{ closeSvcForm }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none">Cancelar</button>
+      <button onClick="{{ saveSvc }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Guardar</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ msgOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeMsg }}" style="position:fixed;inset:0;background:rgba(31,20,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+  <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-height:calc(100vh - 40px);overflow-y:auto;display:flex;flex-direction:column;gap:14px;max-width:560px">
+    <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">{{ msgTitle }}</h2><span style="font-size:14px;color:#6B5A5D">{{ msgTo }}</span></div>
+    <textarea value="{{ msgText }}" onChange="{{ onMsgText }}" rows="8" style="width:100%;padding:12px 14px;border:1px solid #D9C9CB;border-radius:12px;font-size:14px;line-height:1.6;resize:vertical;outline:none" style-focus="border-color:#B61C32"></textarea>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ msgMail }}" onChange="{{ onMsgMail }}" style="width:18px;height:18px;accent-color:#B61C32">Correo</label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ msgWa }}" onChange="{{ onMsgWa }}" style="width:18px;height:18px;accent-color:#B61C32">WhatsApp</label>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:6px">
+      <button onClick="{{ closeMsg }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none">Cancelar</button>
+      <button onClick="{{ sendMsg }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Enviar</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ inviteOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeInvite }}" style="position:fixed;inset:0;background:rgba(31,20,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+  <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-height:calc(100vh - 40px);overflow-y:auto;display:flex;flex-direction:column;gap:14px;max-width:480px">
+    <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">Invitar usuario</h2><span style="font-size:14px;color:#6B5A5D">Recibirá un correo para crear su contraseña.</span></div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Nombre<input value="{{ inv.name }}" onChange="{{ onInvName }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Correo<input value="{{ inv.email }}" onChange="{{ onInvEmail }}" placeholder="nombre@trepstom.com" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Rol<select value="{{ inv.role }}" onChange="{{ onInvRole }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%"><option>Ventas</option><option>Soporte</option><option>Administrador</option></select></label>
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:6px">
+      <button onClick="{{ closeInvite }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none">Cancelar</button>
+      <button onClick="{{ sendInvite }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Enviar invitación</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ accOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeAccess }}" style="position:fixed;inset:0;background:rgba(31,20,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+  <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:600px;max-height:calc(100vh - 40px);overflow-y:auto;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">Enviar accesos · {{ accTitle }}</h2><span style="font-size:14px;color:#6B5A5D">{{ accTo }}</span></div>
+    <textarea value="{{ accText }}" onChange="{{ onAccText }}" rows="12" style="width:100%;padding:12px 14px;border:1px solid #D9C9CB;border-radius:12px;font-size:14px;line-height:1.6;resize:vertical;outline:none" style-focus="border-color:#B61C32"></textarea>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:13px;font-weight:600;color:#5B4A4D">Manuales adjuntos</span>
+      <sc-for list="{{ manualList }}" as="m" hint-placeholder-count="3">
+        <label style="display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer"><input type="checkbox" checked="{{ m.checked }}" onChange="{{ m.onToggle }}" style="width:18px;height:18px;accent-color:#B61C32">{{ m.name }}</label>
+      </sc-for>
+      <label style="cursor:pointer;align-self:flex-start;color:#B61C32;font-weight:600;font-size:14px">+ Adjuntar otro manual<input type="file" accept="application/pdf,image/*,.doc,.docx" onChange="{{ onManualFile }}" style="display:none"></label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid #EADFDF">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ accMail }}" onChange="{{ onAccMail }}" style="width:18px;height:18px;accent-color:#B61C32">Correo (con manuales adjuntos)</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ accWa }}" onChange="{{ onAccWa }}" style="width:18px;height:18px;accent-color:#B61C32">WhatsApp</label>
+      </div>
+      <span style="font-size:13px;color:#6B5A5D">Por WhatsApp se envía el mensaje; los manuales se adjuntan después en el chat.</span>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:6px">
+      <button onClick="{{ closeAccess }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none">Cancelar</button>
+      <button onClick="{{ sendAccess }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Enviar accesos</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ alertOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeAlert }}" style="position:fixed;inset:0;background:rgba(31,20,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+  <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">Alertar renovación · {{ alertTitle }}</h2><span style="font-size:14px;color:#6B5A5D">{{ alertTo }}</span></div>
+    <textarea value="{{ alertText }}" onChange="{{ onAlertText }}" rows="8" style="width:100%;padding:12px 14px;border:1px solid #D9C9CB;border-radius:12px;font-size:14px;line-height:1.6;resize:vertical;outline:none" style-focus="border-color:#B61C32"></textarea>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:14px">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ alertMail }}" onChange="{{ onAlertMail }}" style="width:18px;height:18px;accent-color:#B61C32">Correo</label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="{{ alertWa }}" onChange="{{ onAlertWa }}" style="width:18px;height:18px;accent-color:#B61C32">WhatsApp</label>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:6px">
+      <button onClick="{{ closeAlert }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none">Cancelar</button>
+      <button onClick="{{ sendAlert }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Enviar alerta</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ payOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closePay }}" style="position:fixed;inset:0;background:rgba(31,20,22,0.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50">
+  <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:22px;font-weight:600">{{ payTitle }}</h2><span style="font-size:14px;color:#6B5A5D">{{ payPeriod }}</span></div>
+    <sc-if value="{{ isProjPay }}" hint-placeholder-val="{{ false }}"><label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D;min-width:0">Concepto<input value="{{ pf.concept }}" onChange="{{ onPayConcept }}" placeholder="Adelanto 50%, Saldo final…" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416;background:#fff;width:100%" style-focus="border-color:#B61C32"></label></sc-if>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">Monto (S/)<input value="{{ pf.amount }}" onChange="{{ onPayAmount }}" inputmode="numeric" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32"></label>
+      <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">Fecha de pago<input type="date" value="{{ pf.date }}" onChange="{{ onPayDate }}" style="padding:10px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;outline:none;color:#1F1416" style-focus="border-color:#B61C32"></label>
+    </div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">Método
+      <select value="{{ pf.method }}" onChange="{{ onPayMethod }}" style="padding:11px 12px;border:1px solid #D9C9CB;border-radius:10px;font-size:14px;font-weight:400;background:#fff;color:#1F1416">
+        <option>Yape</option><option>Plin</option><option>Transferencia BCP</option><option>Transferencia Interbank</option><option>Efectivo</option>
+      </select>
+    </label>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#5B4A4D">Voucher
+      <label style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px;border:1.5px dashed #D9C9CB;border-radius:12px;font-weight:400" style-hover="border-color:#B61C32">
+        <span style="padding:8px 14px;border-radius:999px;background:#F6E9EA;color:#5E0D20;font-weight:600;font-size:13px;white-space:nowrap">Adjuntar archivo</span>
+        <span style="font-size:14px;color:#5B4A4D;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ payFileName }}</span>
+        <input type="file" accept="image/*,application/pdf" onChange="{{ onPayFile }}" style="display:none">
+      </label>
+      <span style="font-weight:400;color:#6B5A5D">Imagen o PDF del comprobante que te envió el cliente.</span>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:6px">
+      <button onClick="{{ closePay }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:1px solid #D9C9CB;background:#fff;font-weight:600;font-size:14px;color:#1F1416;white-space:nowrap;flex:none">Cancelar</button>
+      <button onClick="{{ savePay }}" style="cursor:pointer;padding:11px 18px;border-radius:999px;border:none;background:#B61C32;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;flex:none" style-hover="background:#5E0D20">Guardar pago</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ voucherOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeVoucher }}" style="position:fixed;inset:0;background:rgba(31,20,22,0.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:55">
+  <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:24px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis">{{ voucherName }}</span><span style="font-size:13px;color:#6B5A5D">{{ voucherPeriod }}</span></div>
+      <button onClick="{{ closeVoucher }}" aria-label="Cerrar" style="cursor:pointer;width:36px;height:36px;border-radius:50%;border:1px solid #EADFDF;background:#fff;font-size:18px;color:#6B5A5D;flex:none">×</button></div>
+    <sc-if value="{{ voucherIsImage }}" hint-placeholder-val="{{ false }}">{{ voucherImg }}</sc-if>
+    <sc-if value="{{ voucherIsFile }}" hint-placeholder-val="{{ false }}"><a href="{{ voucherUrl }}" target="_blank" style="padding:14px;border:1px solid #EADFDF;border-radius:12px;font-weight:600">Abrir PDF en otra pestaña</a></sc-if>
+    <sc-if value="{{ voucherIsSample }}" hint-placeholder-val="{{ false }}"><div style="height:260px;border-radius:12px;background:#FBF8F7;border:1.5px dashed #D9C9CB;display:flex;align-items:center;justify-content:center;color:#6B5A5D;font-size:14px;text-align:center;padding:20px">Registro de ejemplo: aquí se mostrará la imagen del voucher.</div></sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1F1416;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;font-weight:500;z-index:60">{{ toast }}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  PLANS0 = {
+    web: { name: 'Presencia web', price: 500, items: ['Web o landing page a medida', 'Formulario y botón de WhatsApp', 'Diseño adaptado a celulares', 'Configuración de dominio y hosting'] },
+    gestion: { name: 'Sistema de gestión', price: 1200, items: ['Clientes, citas o membresías', 'Cobros y recordatorios automáticos', 'Inventario y reportes', 'Capacitación a tu equipo'] },
+    tienda: { name: 'Tienda en línea', price: 2300, items: ['Catálogo y carrito de compras', 'Pasarela de pagos', 'Inventario sincronizado', 'Notificaciones de pedido y envío'] }
+  };
+  get PLANS() { return (this.state && this.state.plansCat) || this.PLANS0; }
+  PILLS = {
+    'Prospecto': ['#FBF0DC', '#8A5A0B'], 'En propuesta': ['#F6E9EA', '#B61C32'], 'Activo': ['#E5F2EA', '#1E6B3F'], 'Inactivo': ['#F0EBEB', '#6B5A5D'],
+    'Borrador': ['#F0EBEB', '#5B4A4D'], 'Enviada': ['#E6EEF8', '#2B4F80'], 'Aceptada': ['#E5F2EA', '#1E6B3F'], 'Rechazada': ['#F6E9EA', '#B61C32'],
+    'Nueva': ['#B61C32', '#FFFFFF'], 'En curso': ['#E6EEF8', '#2B4F80'], 'Entregado': ['#F0EBEB', '#5B4A4D'], 'Pagado': ['#E5F2EA', '#1E6B3F'], 'Vigente': ['#E5F2EA', '#1E6B3F'], 'Por vencer': ['#FBF0DC', '#8A5A0B'], 'Vencido': ['#B61C32', '#FFFFFF'], 'Verificado': ['#E5F2EA', '#1E6B3F'], 'Por verificar': ['#FBF0DC', '#8A5A0B'], 'Leída': ['#F0EBEB', '#5B4A4D'], 'Respondida': ['#E5F2EA', '#1E6B3F'], 'Archivada': ['#F0EBEB', '#6B5A5D']
+  };
+  emptyForm = { name: '', business: '', email: '', phone: '', rubro: 'Gimnasio', domain: '', type: 'Dominio + hosting', expires: '', amount: '' };
+  state = {
+    view: 'inicio', clientId: null, search: '', rubro: 'Todos', inqFilter: 'Todas', inqId: 'i1',
+    modal: false, form: { ...this.emptyForm }, draft: null, toast: null, replyOpen: false, replyText: '', seq: 13,
+    quick: false, plansCat: this.PLANS0, hostingPrice: 300, incomeYear: 2026, portalClient: null, portalPass: false, payFromPortal: false,
+    extras: [{ id: 'x1', name: 'Catálogo de productos con fotos', price: 250 }, { id: 'x2', name: 'Reservas en línea', price: 400 }, { id: 'x3', name: 'Migración de datos desde Excel', price: 200 }, { id: 'x4', name: 'Capacitación adicional (2 h)', price: 100 }], msg: null, projId: 'pr1', payProj: null, tplId: 'renovacion', asUser: 'u1', inviteForm: null, clientLog: [],
+    projects: [
+      { id: 'pr1', clientId: 'c2', proposalId: 'p2', name: 'Sistema de gestión', total: 1080, status: 'En curso', iso: '2026-10-09', payments: [{ id: 'q1', concept: 'Adelanto 50%', amount: 540, date: '2026-10-10', method: 'Transferencia BCP', voucher: { name: 'bcp-ironbox-adelanto.pdf', url: null }, verified: true }] },
+      { id: 'pr2', clientId: 'c3', proposalId: 'p5', name: 'Presencia web', total: 500, status: 'Entregado', iso: '2026-11-18', payments: [{ id: 'q3', concept: 'Saldo final', amount: 250, date: '2026-12-03', method: 'Yape', voucher: { name: 'yape-patitas-saldo.jpg', url: null }, verified: false }, { id: 'q2', concept: 'Adelanto 50%', amount: 250, date: '2026-11-19', method: 'Yape', voucher: { name: 'yape-patitas-adelanto.jpg', url: null }, verified: true }] }
+    ],
+    templates: [
+      { id: 'renovacion', name: 'Alerta de renovación', desc: 'Dominio y hosting › Alertar', vars: ['nombre', 'negocio', 'dominio', 'vence', 'monto'], text: 'Hola {nombre}, te saluda Trepstom. Te recordamos que el servicio de dominio y hosting de {dominio} vence el {vence}. El monto de renovación anual es {monto}.\n\nUna vez realizado el pago, envíanos tu voucher por este medio o a atencion@trepstom.com para registrar tu renovación.\n\nGracias.' },
+      { id: 'accesos', name: 'Envío de accesos', desc: 'Dominio y hosting › Enviar accesos', vars: ['nombre', 'negocio', 'dominio', 'servicio', 'accesos'], text: 'Hola {nombre}, tu servicio de {servicio} para {dominio} ya está activo. Estos son tus accesos de administración:\n\n{accesos}\n\nTe recomendamos cambiar las contraseñas en tu primer ingreso. Te enviamos los manuales de uso adjuntos.\n\nCualquier duda, escríbenos al +51 998 905 385 o a atencion@trepstom.com.\nTrepstom' },
+      { id: 'seguimiento', name: 'Recordatorio de propuesta', desc: 'Propuestas sin respuesta en 5 días', vars: ['nombre', 'negocio', 'propuesta'], text: 'Hola {nombre}, ¿pudiste revisar la propuesta {propuesta} que preparamos para {negocio}? Si tienes dudas o quieres ajustar algo, coordinamos una llamada corta.\n\nTrepstom' },
+      { id: 'bienvenida', name: 'Bienvenida al proyecto', desc: 'Proyectos › Enviar bienvenida', vars: ['nombre', 'negocio', 'proyecto'], text: 'Hola {nombre}, gracias por confiar en Trepstom. Ya iniciamos el proyecto {proyecto} para {negocio} y te mantendremos al tanto de cada avance.\n\nTrepstom' },
+      { id: 'cobranza', name: 'Cobranza de saldo', desc: 'Proyectos › Cobrar saldo', vars: ['nombre', 'negocio', 'proyecto', 'saldo'], text: 'Hola {nombre}, te escribimos por el proyecto {proyecto} de {negocio}. El saldo pendiente es {saldo}. Cuando realices el pago, envíanos tu voucher por este medio para registrarlo.\n\nGracias, Trepstom' },
+      { id: 'portal', name: 'Invitación al portal', desc: 'Ficha del cliente › Invitar al portal', vars: ['nombre', 'negocio', 'enlace', 'correo'], text: 'Hola {nombre}, ya puedes revisar las propuestas, pagos, accesos y fechas de renovación de {negocio} en tu portal de Trepstom: {enlace}\n\nIngresa con tu correo {correo}. Desde ahí también puedes subir tus vouchers de pago.\n\nTrepstom' }
+    ],
+    users: [
+      { id: 'u1', name: 'Administrador', email: 'atencion@trepstom.com', role: 'Administrador', status: 'Activo' },
+      { id: 'u2', name: 'Valeria Campos', email: 'ventas@trepstom.com', role: 'Ventas', status: 'Activo' },
+      { id: 'u3', name: 'Renzo Díaz', email: 'soporte@trepstom.com', role: 'Soporte', status: 'Activo' }
+    ],
+    perms: {
+      Administrador: { clientes: true, propuestas: true, finanzas: true, contrasenas: true, plantillas: true, usuarios: true },
+      Ventas: { clientes: true, propuestas: true, finanzas: false, contrasenas: false, plantillas: true, usuarios: false },
+      Soporte: { clientes: true, propuestas: false, finanzas: false, contrasenas: true, plantillas: false, usuarios: false }
+    }, accessSvc: null, accText: '', accMail: true, accWa: true, accManuals: { m1: true, m2: true }, showPass: false,
+    manualLib: [{ id: 'm1', name: 'Guía de cPanel - Trepstom.pdf', url: null }, { id: 'm2', name: 'Uso de Webmail - Trepstom.pdf', url: null }, { id: 'm3', name: 'Configurar correo en el celular.pdf', url: null }],
+    svcFilter: 'Por vencer', svcId: 's1', alertSvc: null, alertText: '', alertMail: true, alertWa: true, paySvc: null, payForm: null, voucherView: null,
+    services: [
+      { id: 's1', domain: 'ironboxgym.pe', type: 'Dominio + hosting', clientId: 'c2', expires: '2026-12-20', amount: 300, access: { cpanelUrl: 'https://ironboxgym.pe:2083', cpanelUser: 'ironboxg', cpanelPass: 'Ib#2025-cp', webmailUrl: 'https://ironboxgym.pe/webmail', mailUser: 'contacto@ironboxgym.pe', mailPass: 'Ib#2025-mail' }, deliveries: [{ date: '2025-12-20', channels: 'Correo y WhatsApp' }], alerts: [], payments: [
+        { id: 'y1', period: '20 dic 2025 – 20 dic 2026', amount: 300, date: '2025-12-18', method: 'Transferencia BCP', voucher: { name: 'voucher-ironbox-2025.jpg', url: null }, verified: true } ] },
+      { id: 's2', domain: 'dulcerosa.pe', type: 'Dominio + hosting', clientId: 'c1', expires: '2026-12-28', amount: 300, access: { cpanelUrl: 'https://dulcerosa.pe:2083', cpanelUser: 'dulceros', cpanelPass: 'Dr#2025-cp', webmailUrl: 'https://dulcerosa.pe/webmail', mailUser: 'pedidos@dulcerosa.pe', mailPass: '' }, deliveries: [], alerts: [{ date: '2026-12-01', channels: 'Correo y WhatsApp' }], payments: [
+        { id: 'y2', period: '28 dic 2025 – 28 dic 2026', amount: 300, date: '2025-12-27', method: 'Yape', voucher: { name: 'yape-dulcerosa.png', url: null }, verified: true } ] },
+      { id: 's3', domain: 'ferresalas.pe', type: 'Solo dominio', clientId: 'c6', expires: '2026-11-25', amount: 300, alerts: [{ date: '2026-11-24', channels: 'Correo y WhatsApp' }, { date: '2026-11-10', channels: 'Correo' }], payments: [
+        { id: 'y3', period: '25 nov 2025 – 25 nov 2026', amount: 300, date: '2025-11-22', method: 'Plin', voucher: { name: 'plin-salas-2025.jpg', url: null }, verified: true },
+        { id: 'y4', period: '25 nov 2024 – 25 nov 2025', amount: 280, date: '2024-11-20', method: 'Transferencia BCP', voucher: { name: 'bcp-salas-2024.pdf', url: null }, verified: true } ] },
+      { id: 's4', domain: 'andesmarket.pe', type: 'Dominio + hosting', clientId: 'c4', expires: '2027-03-15', amount: 300, alerts: [], payments: [
+        { id: 'y5', period: '15 mar 2026 – 15 mar 2027', amount: 300, date: '2026-03-12', method: 'Yape', voucher: { name: 'yape-andes-2026.jpg', url: null }, verified: false },
+        { id: 'y6', period: '15 mar 2025 – 15 mar 2026', amount: 300, date: '2025-03-14', method: 'Transferencia BCP', voucher: { name: 'bcp-andes-2025.pdf', url: null }, verified: true } ] },
+      { id: 's5', domain: 'vetpatitas.pe', type: 'Dominio + hosting', clientId: 'c3', expires: '2027-11-28', amount: 300, alerts: [], payments: [
+        { id: 'y7', period: '28 nov 2026 – 28 nov 2027', amount: 300, date: '2026-11-28', method: 'Yape', voucher: { name: 'yape-patitas-2026.jpg', url: null }, verified: true } ] },
+      { id: 's6', domain: 'studiofitmujer.pe', type: 'Solo hosting', clientId: 'c5', expires: '2026-12-10', amount: 200, alerts: [], payments: [
+        { id: 'y8', period: '10 dic 2025 – 10 dic 2026', amount: 200, date: '2025-12-09', method: 'Plin', voucher: { name: 'plin-studiofit-2025.jpg', url: null }, verified: true } ] }
+    ],
+    clients: [
+      { id: 'c1', name: 'Rosa Huamán', business: 'Dulce Rosa Repostería', rubro: 'Repostería', email: 'rosa@dulcerosa.pe', phone: '+51 987 654 321', status: 'En propuesta', since: '12 nov 2026', notes: 'Toma pedidos por WhatsApp y los anota en cuaderno. Quiere catálogo de tortas y agenda de entregas.' },
+      { id: 'c2', name: 'Carlos Mendoza', business: 'Iron Box Gym', rubro: 'Gimnasio', email: 'carlos@ironboxgym.pe', phone: '+51 956 223 410', status: 'Activo', since: '3 oct 2026', notes: '180 socios. Cobro de membresías y control de asistencia.' },
+      { id: 'c3', name: 'Lucía Paredes', business: 'Veterinaria Patitas', rubro: 'Veterinaria', email: 'lucia@vetpatitas.pe', phone: '+51 941 870 552', status: 'Activo', since: '28 nov 2026', notes: '' },
+      { id: 'c4', name: 'Andrés Quispe', business: 'Andes Market', rubro: 'E-commerce', email: 'andres@andesmarket.pe', phone: '+51 972 118 039', status: 'En propuesta', since: '20 nov 2026', notes: 'Vende por Instagram, necesita pasarela de pagos.' },
+      { id: 'c5', name: 'Milagros Torres', business: 'Studio Fit Mujer', rubro: 'Gimnasio', email: 'milagros@studiofit.pe', phone: '+51 933 401 776', status: 'Activo', since: '1 dic 2026', notes: '' },
+      { id: 'c6', name: 'Jorge Salas', business: 'Ferretería Salas', rubro: 'Otro', email: 'jsalas@ferresalas.pe', phone: '+51 914 552 908', status: 'Inactivo', since: '15 ago 2026', notes: '' }
+    ],
+    proposals: [
+      { id: 'p1', number: 'P-2026-011', clientId: 'c1', plan: 'gestion', lines: [{ id: 'l1', desc: 'Catálogo de tortas con fotos', amount: '250' }], hosting: true, hostingAmount: String(this.state.hostingPrice), discount: '0', validity: '15', notes: '50% de adelanto para iniciar y 50% a la entrega.', status: 'Enviada', date: '28 nov 2026', sentIso: '2026-11-28', followups: [] },
+      { id: 'p2', number: 'P-2026-007', clientId: 'c2', plan: 'gestion', lines: [], hosting: true, hostingAmount: '', discount: '10', validity: '15', notes: '', status: 'Aceptada', date: '8 oct 2026', sentIso: '2026-10-08' },
+      { id: 'p3', number: 'P-2026-012', clientId: 'c4', plan: 'tienda', lines: [], hosting: true, hostingAmount: '', discount: '0', validity: '15', notes: '', status: 'Borrador', date: '2 dic 2026' },
+      { id: 'p4', number: 'P-2026-003', clientId: 'c6', plan: 'web', lines: [], hosting: false, hostingAmount: '', discount: '0', validity: '15', notes: '', status: 'Rechazada', date: '18 ago 2026', sentIso: '2026-08-18' },
+      { id: 'p5', number: 'P-2026-010', clientId: 'c3', plan: 'web', lines: [], hosting: true, hostingAmount: '', discount: '0', validity: '15', notes: '', status: 'Aceptada', date: '17 nov 2026', sentIso: '2026-11-17' }
+    ],
+    inquiries: [
+      { id: 'i1', name: 'Natalia Ríos', business: 'Nati Cupcakes', email: 'natalia.rios@gmail.com', phone: '+51 945 112 908', rubro: 'Repostería', source: 'Formulario web', date: '09:42', fullDate: '4 dic 2026, 09:42', status: 'Nueva', message: 'Hola, tengo una repostería pequeña y recibo muchos pedidos por WhatsApp. Me gustaría tener una página donde mis clientes vean el catálogo y hagan su pedido con fecha de entrega. ¿Cuánto costaría?', replies: [] },
+      { id: 'i2', name: 'Kevin Huerta', business: 'KH Crossfit', email: 'kevin.huerta@outlook.com', phone: '+51 962 330 145', rubro: 'Gimnasio', source: 'Calculadora de ahorro', date: '08:15', fullDate: '4 dic 2026, 08:15', status: 'Nueva', message: 'Resultado de la calculadora: 14 horas por semana dedicadas a cobros, asistencia y recordatorios. Solicita recibir el detalle por correo.', replies: [] },
+      { id: 'i3', name: 'Patricia León', business: 'Clínica Veterinaria San Roque', email: 'pleon@sanroquevet.pe', phone: '+51 998 410 273', rubro: 'Veterinaria', source: 'Agenda diagnóstico', date: 'Ayer', fullDate: '3 dic 2026, 18:30', status: 'Nueva', message: 'Diagnóstico gratuito agendado para el lunes 7 de diciembre, 10:00.\nComentario: queremos dejar de usar Excel para las historias clínicas y los recordatorios de vacunas.', replies: [] },
+      { id: 'i4', name: 'Luis Cárdenas', business: 'Urbano Store', email: 'luis@urbanostore.pe', phone: '+51 917 665 204', rubro: 'E-commerce', source: 'Formulario web', date: '2 dic', fullDate: '2 dic 2026, 16:05', status: 'Leída', message: 'Buenas tardes. Tenemos tienda de ropa en Shopify y queremos migrar a algo propio con inventario conectado a la tienda física.', replies: [] },
+      { id: 'i5', name: 'Sofía Vargas', business: 'Spa Lumière', email: 'sofia@spalumiere.pe', phone: '+51 940 228 617', rubro: 'Otro', source: 'Formulario web', date: '1 dic', fullDate: '1 dic 2026, 11:20', status: 'Respondida', message: 'Necesito un sistema de reservas para mi spa con recordatorios automáticos.', replies: [{ text: 'Hola Sofía, gracias por escribirnos. ¿Te parece si coordinamos una llamada de 20 minutos esta semana para entender tu proceso de reservas?', date: '1 dic 2026, 15:02' }] },
+      { id: 'i6', name: 'Diego Romero', business: '', email: 'dromero@gmail.com', phone: '+51 925 774 310', rubro: 'Gimnasio', source: 'Formulario web', date: '28 nov', fullDate: '28 nov 2026, 20:47', status: 'Archivada', message: 'Info de precios.', replies: [] }
+    ]
+  };
+
+  fmt = n => 'S/ ' + Math.round(n).toLocaleString('en-US');
+  num = v => { const n = parseFloat(String(v).replace(/[^0-9.]/g, '')); return isNaN(n) ? 0 : n; };
+  pill = s => this.PILLS[s] || ['#F0EBEB', '#5B4A4D'];
+  wa = phone => 'https://wa.me/' + phone.replace(/\D/g, '');
+  calc = p => { const sub = (p.planPrice != null ? p.planPrice : this.PLANS[p.plan].price) + p.lines.reduce((a, l) => a + this.num(l.amount), 0); const disc = sub * Math.min(100, this.num(p.discount)) / 100; return { sub, disc, total: sub - disc }; };
+  notify = msg => { clearTimeout(this._t); this.setState({ toast: msg }); this._t = setTimeout(() => this.setState({ toast: null }), 2600); };
+  setDraft = patch => this.setState(s => ({ draft: { ...s.draft, ...patch } }));
+  updClient = (id, patch) => this.setState(s => ({ clients: s.clients.map(c => c.id === id ? { ...c, ...patch } : c) }));
+  updInq = (id, patch) => this.setState(s => ({ inquiries: s.inquiries.map(q => q.id === id ? { ...q, ...patch } : q) }));
+  openClient = id => this.setState({ view: 'cliente', clientId: id });
+  selectInq = id => { this.setState({ inqId: id, replyOpen: false, replyText: '' }); const q = this.state.inquiries.find(x => x.id === id); if (q && q.status === 'Nueva') this.updInq(id, { status: 'Leída' }); };
+
+  saveProposal(status) {
+    const d = { ...this.state.draft, planPrice: this.state.draft.planPrice != null ? this.state.draft.planPrice : this.PLANS[this.state.draft.plan].price, status, sentIso: status === 'Enviada' ? (this.state.draft.sentIso || '2026-12-04') : this.state.draft.sentIso, followups: this.state.draft.followups || [] };
+    this.setState(s => {
+      const exists = s.proposals.some(p => p.id === d.id);
+      const proposals = exists ? s.proposals.map(p => p.id === d.id ? d : p) : [{ ...d, id: 'p' + Date.now() }, ...s.proposals];
+      const clients = s.clients.map(c => c.id === d.clientId && c.status === 'Prospecto' ? { ...c, status: 'En propuesta' } : c);
+      return { proposals, clients, seq: exists ? s.seq : s.seq + 1, view: 'cliente', clientId: d.clientId, draft: null };
+    });
+    const cl = this.state.clients.find(c => c.id === d.clientId);
+    if (status !== 'Enviada') this.notify('Borrador guardado');
+    else if (cl.email) this.notify('Propuesta enviada a ' + cl.email);
+    else if (cl.phone) { window.open('https://wa.me/' + cl.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent('Hola ' + cl.name.split(' ')[0] + ', te comparto la propuesta ' + d.number + ' de Trepstom para ' + cl.business + '.'), '_blank'); this.notify('Propuesta enviada por WhatsApp'); }
+    else this.notify('Sin correo ni WhatsApp: usa Descargar PDF para entregarla');
+  }
+
+  MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  TODAY = new Date(2026, 11, 4);
+  toD = iso => new Date(iso + 'T00:00:00');
+  fd = iso => { const d = this.toD(iso); return d.getDate() + ' ' + this.MESES[d.getMonth()] + ' ' + d.getFullYear(); };
+  daysLeft = iso => Math.round((this.toD(iso) - this.TODAY) / 86400000);
+  svcStatus = sv => { const n = this.daysLeft(sv.expires); return n < 0 ? 'Vencido' : n <= 30 ? 'Por vencer' : 'Vigente'; };
+  addYear = iso => { const d = this.toD(iso); d.setFullYear(d.getFullYear() + 1); return d.toISOString().slice(0, 10); };
+  updSvc = (id, fn) => this.setState(s => ({ services: s.services.map(x => x.id === id ? fn(x) : x) }));
+
+  openAlert(id) {
+    const sv = this.state.services.find(x => x.id === id), c = this.state.clients.find(x => x.id === sv.clientId);
+    const n = this.daysLeft(sv.expires);
+    const text = this.fill('renovacion', { nombre: c.name.split(' ')[0], negocio: c.business, dominio: sv.domain, vence: this.fd(sv.expires) + (n < 0 ? ' (ya vencido)' : ''), monto: this.fmt(sv.amount) });
+    this.setState({ alertSvc: id, alertText: text, alertMail: true, alertWa: true });
+  }
+
+  sfSet = k => e => { const v = e.target.value; this.setState(st => ({ svcForm: { ...st.svcForm, [k]: v } })); };
+  fSet = k => e => { const v = e.target.value; this.setState(st => ({ form: { ...st.form, [k]: v } })); };
+  articleRef = React.createRef();
+  openAccess(id) {
+    const sv = this.state.services.find(x => x.id === id), c = this.state.clients.find(x => x.id === sv.clientId), a = sv.access || {};
+    const L = [];
+    if (a.cpanelUrl || a.cpanelUser) L.push('cPanel: ' + (a.cpanelUrl || '') + '\nUsuario: ' + (a.cpanelUser || '') + '\nContraseña: ' + (a.cpanelPass || ''));
+    if (a.webmailUrl || a.mailUser) L.push('Webmail: ' + (a.webmailUrl || '') + '\nCorreo: ' + (a.mailUser || '') + '\nContraseña: ' + (a.mailPass || ''));
+    const text = this.fill('accesos', { nombre: c.name.split(' ')[0], negocio: c.business, dominio: sv.domain, servicio: sv.type.toLowerCase(), accesos: L.join('\n\n') || '[Completa los accesos]' });
+    this.setState({ accessSvc: id, accText: text, accMail: !!c.email, accWa: !!c.phone });
+  }
+  ROLES = ['Administrador', 'Ventas', 'Soporte'];
+  PERM_LIST = [['clientes', 'Ver clientes y consultas'], ['propuestas', 'Crear y enviar propuestas'], ['finanzas', 'Ver proyectos, cobros e ingresos'], ['contrasenas', 'Ver y enviar contraseñas de acceso'], ['plantillas', 'Editar plantillas de mensajes'], ['usuarios', 'Gestionar usuarios y permisos']];
+  TAGS = { 'Propuesta': ['#E6EEF8', '#2B4F80'], 'Consulta': ['#B61C32', '#FFFFFF'], 'Renovación': ['#FBF0DC', '#8A5A0B'], 'Pago': ['#E5F2EA', '#1E6B3F'], 'Accesos': ['#F0EBEB', '#5B4A4D'] };
+  parseEs = str => { const [d, m, y] = String(str).trim().split(' '); const mi = this.MESES.indexOf(m); if (mi < 0 || !y) return null; return y + '-' + String(mi + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
+  fill = (key, vars) => { const t = this.state.templates.find(x => x.id === key); return (t ? t.text : '').replace(/\{(\w+)\}/g, (m, k) => vars[k] != null ? vars[k] : m); };
+  me = () => this.state.users.find(u => u.id === this.state.asUser) || this.state.users[0];
+  perm = () => this.state.perms[this.me().role] || {};
+  projPaid = pr => pr.payments.filter(p => p.verified).reduce((a, p) => a + p.amount, 0);
+  ensureProject(p) { if (this.state.projects.some(x => x.proposalId === p.id)) return; const pr = { id: 'pr' + Date.now(), clientId: p.clientId, proposalId: p.id, name: this.PLANS[p.plan].name, total: this.calc(p).total, payments: [], status: 'En curso', iso: '2026-12-04' }; this.setState(st => ({ projects: [pr, ...st.projects] })); this.notify('Proyecto creado: ' + pr.name); }
+  openMsg(kind, clientId, vars, ref) { const c = this.state.clients.find(x => x.id === clientId), t = this.state.templates.find(x => x.id === kind); this.setState({ msg: { kind, clientId, ref, title: t.name, text: this.fill(kind, { nombre: c.name.split(' ')[0], negocio: c.business, ...vars }), mail: !!c.email, wa: !!c.phone } }); }
+  openFollow(p) { this.openMsg('seguimiento', p.clientId, { propuesta: p.number }, p.id); }
+  timeline(cid) {
+    const s = this.state, E = [];
+    const add = (iso, text, c) => { if (iso && (!cid || c === cid)) E.push({ iso, text, c }); };
+    s.clients.forEach(c => add(this.parseEs(c.since), 'Cliente registrado', c.id));
+    s.inquiries.forEach(q => q.clientId && add(this.parseEs(q.fullDate.split(',')[0]), 'Consulta recibida desde ' + q.source.toLowerCase(), q.clientId));
+    s.proposals.forEach(p => { add(this.parseEs(p.date), 'Propuesta ' + p.number + ' creada · ' + this.PLANS[p.plan].name, p.clientId); add(p.sentIso, 'Propuesta ' + p.number + ' enviada', p.clientId); (p.followups || []).forEach(f => add(f.date, 'Recordatorio de ' + p.number + ' por ' + f.channels.toLowerCase(), p.clientId)); });
+    s.projects.forEach(pr => { add(pr.iso, 'Proyecto ' + pr.name + ' iniciado', pr.clientId); pr.payments.forEach(p => add(p.date, 'Cobro ' + p.concept.toLowerCase() + ' · ' + this.fmt(p.amount) + (p.verified ? '' : ' (por verificar)'), pr.clientId)); });
+    s.services.forEach(sv => { sv.payments.forEach(p => add(p.date, 'Renovación ' + sv.domain + ' · ' + this.fmt(p.amount) + (p.verified ? '' : ' (por verificar)'), sv.clientId)); sv.alerts.forEach(a => add(a.date, 'Alerta de renovación ' + sv.domain + ' por ' + a.channels.toLowerCase(), sv.clientId)); (sv.deliveries || []).forEach(d => add(d.date, 'Accesos de ' + sv.domain + ' enviados por ' + d.channels.toLowerCase(), sv.clientId)); });
+    s.clientLog.forEach(l => add(l.iso, l.text, l.clientId));
+    return E.sort((a, b) => b.iso.localeCompare(a.iso)).map(e => ({ ...e, dateText: this.fd(e.iso), clientName: (s.clients.find(c => c.id === e.c) || {}).business }));
+  }
+  extraVals(c0) {
+    const s = this.state, P = this.perm(), me = this.me();
+    const since = iso => -this.daysLeft(iso);
+    const cName = id => (s.clients.find(c => c.id === id) || {}).business;
+    const projAll = s.projects.map(pr => { const paid = this.projPaid(pr), pend = pr.payments.filter(p => !p.verified).reduce((a, p) => a + p.amount, 0), saldo = Math.max(0, pr.total - paid), pct = pr.total ? Math.min(100, Math.round(paid / pr.total * 100)) : 0; const st = saldo === 0 ? 'Pagado' : pr.status; const [b, f] = this.pill(st);
+      return { ...pr, clientName: cName(pr.clientId), paid, pend, saldo, barW: pct + '%', totalText: this.fmt(pr.total), paidText: this.fmt(paid), saldoText: this.fmt(saldo), pendText: pend ? this.fmt(pend) + ' por verificar' : 'Sin cobros por verificar', statusLabel: st, pillBg: b, pillFg: f, onOpen: () => this.setState({ view: 'proyecto', projId: pr.id }) }; });
+    const pj = projAll.find(x => x.id === s.projId) || projAll[0] || { payments: [] };
+    const projPayments = pj.payments.map(p => { const [b, f] = this.pill(p.verified ? 'Verificado' : 'Por verificar'); return { ...p, amountText: this.fmt(p.amount), dateText: this.fd(p.date), statusLabel: p.verified ? 'Verificado' : 'Por verificar', pillBg: b, pillFg: f, canVerify: !p.verified,
+      onView: () => this.setState({ voucherView: { ...p.voucher, period: pj.name + ' · ' + p.concept } }),
+      onVerify: () => { this.setState(st => ({ projects: st.projects.map(x => x.id === pj.id ? { ...x, payments: x.payments.map(y => y.id === p.id ? { ...y, verified: true } : y) } : x) })); this.notify('Cobro verificado'); } }; });
+    const attn = [];
+    const A = (tag, title, sub, action, onAction) => { const [b, f] = this.TAGS[tag]; attn.push({ tag, title, sub, action, onAction, tagBg: b, tagFg: f }); };
+    if (P.propuestas) s.proposals.filter(p => p.status === 'Enviada' && p.sentIso).forEach(p => { const last = [p.sentIso, ...(p.followups || []).map(f => f.date)].sort().pop(); const n = since(last); if (n >= 5) A('Propuesta', p.number + ' sin respuesta hace ' + n + ' días', cName(p.clientId), 'Recordar', () => this.openFollow(p)); });
+    if (P.clientes) s.inquiries.filter(q => q.status === 'Nueva').forEach(q => A('Consulta', 'Nueva consulta de ' + q.name, q.source + ' · ' + q.rubro, 'Ver', () => { this.setState({ view: 'consultas', inqFilter: 'Todas' }); this.selectInq(q.id); }));
+    s.services.forEach(sv => { const st = this.svcStatus(sv), n = this.daysLeft(sv.expires); if (st !== 'Vigente') A('Renovación', sv.domain + (n < 0 ? ' venció hace ' + (-n) + ' días' : ' vence en ' + n + ' días'), cName(sv.clientId), 'Alertar', () => this.openAlert(sv.id)); });
+    if (P.finanzas) { s.services.forEach(sv => sv.payments.filter(p => !p.verified).forEach(p => A('Pago', 'Voucher por verificar · ' + this.fmt(p.amount), sv.domain, 'Revisar', () => this.setState({ view: 'dominio', svcId: sv.id })))); s.projects.forEach(pr => pr.payments.filter(p => !p.verified).forEach(p => A('Pago', 'Voucher por verificar · ' + this.fmt(p.amount), pr.name + ' · ' + cName(pr.clientId), 'Revisar', () => this.setState({ view: 'proyecto', projId: pr.id })))); }
+    if (P.contrasenas) s.services.filter(sv => !(sv.deliveries || []).length).forEach(sv => A('Accesos', 'Accesos pendientes de enviar', sv.domain, 'Ver', () => this.setState({ view: 'dominio', svcId: sv.id })));
+    const d30 = iso => since(iso) >= 0 && since(iso) <= 30;
+    const cobrado = [...s.services.flatMap(sv => sv.payments), ...s.projects.flatMap(pr => pr.payments)].filter(p => p.verified && d30(p.date)).reduce((a, p) => a + p.amount, 0);
+    const open = s.proposals.filter(p => p.status === 'Enviada');
+    const kpis = [
+      P.finanzas && { label: 'Cobrado · últimos 30 días', value: this.fmt(cobrado), sub: 'Proyectos y renovaciones verificados' },
+      P.finanzas && { label: 'Por cobrar', value: this.fmt(projAll.reduce((a, x) => a + x.saldo, 0)), sub: 'Saldos de proyectos' },
+      P.propuestas && { label: 'Propuestas abiertas', value: String(open.length), sub: this.fmt(open.reduce((a, p) => a + this.calc(p).total, 0)) + ' en juego' },
+      P.clientes && { label: 'Consultas sin responder', value: String(s.inquiries.filter(q => q.status === 'Nueva' || q.status === 'Leída').length), sub: s.inquiries.filter(q => q.status === 'Nueva').length + ' nuevas' },
+      { label: 'Renovaciones · 30 días', value: String(s.services.filter(sv => this.svcStatus(sv) !== 'Vigente').length), sub: 'Por vencer o vencidas' }
+    ].filter(Boolean);
+    const tpl = s.templates.find(t => t.id === s.tplId) || s.templates[0];
+    const msg = s.msg, msgC = msg ? s.clients.find(c => c.id === msg.clientId) : null;
+    const inv = s.inviteForm || {};
+    const setMsg = k => e => { const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value; this.setState(st => ({ msg: { ...st.msg, [k]: v } })); };
+    const setInv = k => e => { const v = e.target.value; this.setState(st => ({ inviteForm: { ...st.inviteForm, [k]: v } })); };
+    return {
+      me: { ...me, first: me.name.split(' ')[0], initial: me.name[0] },
+      userOptions: s.users.filter(u => u.status === 'Activo').map(u => { const on = u.id === s.asUser; return { label: u.role, bg: on ? '#1F1416' : '#fff', fg: on ? '#fff' : '#5B4A4D', border: on ? '#1F1416' : '#D9C9CB', onClick: () => this.setState({ asUser: u.id, view: 'inicio' }) }; }),
+      canProposals: !!P.propuestas, canPasswords: !!P.contrasenas, noPasswords: !P.contrasenas,
+      isInicio: s.view === 'inicio', todayText: 'Viernes 4 de diciembre de 2026', kpis,
+      attn, attnCount: attn.length, noAttn: attn.length === 0,
+      activity: this.timeline().slice(0, 7), history: this.timeline(c0.id),
+      isProyectos: s.view === 'proyectos', isProyecto: s.view === 'proyecto', projList: projAll, noProj: projAll.length === 0, pj, projPayments, noProjPayments: projPayments.length === 0,
+      backToProyectos: () => this.setState({ view: 'proyectos' }), projClient: () => this.openClient(pj.clientId),
+      onProjStatus: e => { const v = e.target.value; this.setState(st => ({ projects: st.projects.map(x => x.id === pj.id ? { ...x, status: v } : x) })); },
+      openProjPay: () => this.setState({ payFromPortal: false, paySvc: null, payProj: pj.id, payForm: { amount: String(pj.payments.length ? pj.saldo : pj.total / 2), date: '2026-12-04', method: 'Yape', file: null, concept: pj.payments.length ? 'Saldo final' : 'Adelanto 50%' } }),
+      cobrarSaldo: () => this.openMsg('cobranza', pj.clientId, { proyecto: pj.name, saldo: pj.saldoText }),
+      sendWelcome: () => this.openMsg('bienvenida', pj.clientId, { proyecto: pj.name }),
+      onPayConcept: e => { const v = e.target.value; this.setState(st => ({ payForm: { ...st.payForm, concept: v } })); },
+      isPlantillas: s.view === 'plantillas', tpl,
+      tplList: s.templates.map(t => { const on = t.id === tpl.id; return { ...t, bg: on ? '#F6E9EA' : 'transparent', fg: on ? '#5E0D20' : '#1F1416', onClick: () => this.setState({ tplId: t.id }) }; }),
+      tplVars: tpl.vars.map(v => ({ label: '{' + v + '}', onClick: () => this.setState(st => ({ templates: st.templates.map(t => t.id === tpl.id ? { ...t, text: t.text + '{' + v + '}' } : t) })) })),
+      onTplText: e => { const v = e.target.value; this.setState(st => ({ templates: st.templates.map(t => t.id === tpl.id ? { ...t, text: v } : t) })); },
+      isUsuarios: s.view === 'usuarios',
+      userList: s.users.map(u => { const [b, f] = this.pill(u.status === 'Activo' ? 'Vigente' : 'Por verificar'); return { ...u, initial: u.name[0], pillBg: b, pillFg: f, isOwner: u.id === 'u1', notOwner: u.id !== 'u1', onRole: e => { const v = e.target.value; this.setState(st => ({ users: st.users.map(x => x.id === u.id ? { ...x, role: v } : x) })); } }; }),
+      permRows: this.PERM_LIST.map(([k, label]) => ({ label, cells: this.ROLES.map(r => ({ checked: !!s.perms[r][k], disabled: r === 'Administrador', onChange: e => { const v = e.target.checked; this.setState(st => ({ perms: { ...st.perms, [r]: { ...st.perms[r], [k]: v } } })); } })) })),
+      openInvite: () => this.setState({ inviteForm: { name: '', email: '', role: 'Ventas' } }),
+      inviteOpen: !!s.inviteForm, inv, onInvName: setInv('name'), onInvEmail: setInv('email'), onInvRole: setInv('role'),
+      closeInvite: () => this.setState({ inviteForm: null }),
+      sendInvite: () => { if (!(inv.name || '').trim() || !(inv.email || '').trim()) { this.notify('Completa nombre y correo'); return; } this.setState(st => ({ inviteForm: null, users: [...st.users, { id: 'u' + Date.now(), name: inv.name.trim(), email: inv.email.trim(), role: inv.role, status: 'Invitación enviada' }] })); this.notify('Invitación enviada a ' + inv.email.trim()); },
+      msgOpen: !!msg, msgTitle: msg ? msg.title : '', msgTo: msgC ? ([msgC.email, msgC.phone].filter(Boolean).join(' · ') || 'Sin correo ni WhatsApp registrado') : '',
+      msgText: msg ? msg.text : '', msgMail: msg ? msg.mail : false, msgWa: msg ? msg.wa : false,
+      onMsgText: setMsg('text'), onMsgMail: setMsg('mail'), onMsgWa: setMsg('wa'),
+      closeMsg: () => this.setState({ msg: null }),
+      sendMsg: () => { const m = msg, c = msgC;
+        if (!m.mail && !m.wa) { this.notify('Elige al menos un canal'); return; }
+        if (m.mail && !c.email) { this.notify('El cliente no tiene correo registrado'); return; }
+        if (m.wa && !c.phone) { this.notify('El cliente no tiene WhatsApp registrado'); return; }
+        if (m.wa) window.open('https://wa.me/' + c.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(m.text), '_blank');
+        const ch = m.mail && m.wa ? 'Correo y WhatsApp' : m.mail ? 'Correo' : 'WhatsApp';
+        if (m.kind === 'seguimiento') this.setState(st => ({ proposals: st.proposals.map(p => p.id === m.ref ? { ...p, followups: [...(p.followups || []), { date: '2026-12-04', channels: ch }] } : p) }));
+        else this.setState(st => ({ clientLog: [...st.clientLog, { clientId: m.clientId, iso: '2026-12-04', text: m.title + ' enviado por ' + ch.toLowerCase() }] }));
+        this.setState({ msg: null }); this.notify(m.title + ' enviado por ' + ch.toLowerCase()); }
+    };
+  }
+  moreVals(c0) {
+    const s = this.state, M = this.MESES;
+    const setPlan = (k, patch) => this.setState(st => ({ plansCat: { ...st.plansCat, [k]: { ...st.plansCat[k], ...patch } } }));
+    const setExtra = (id, patch) => this.setState(st => ({ extras: st.extras.map(x => x.id === id ? { ...x, ...patch } : x) }));
+    // ingresos
+    const cName = id => (s.clients.find(c => c.id === id) || {}).business;
+    const pays = [
+      ...s.services.flatMap(sv => sv.payments.map(p => ({ ...p, kind: 'Renovación', client: cName(sv.clientId), detail: sv.domain }))),
+      ...s.projects.flatMap(pr => pr.payments.map(p => ({ ...p, kind: 'Proyecto', client: cName(pr.clientId), detail: pr.name + ' · ' + p.concept })))
+    ].filter(p => p.date.slice(0, 4) === String(s.incomeYear));
+    const ok = pays.filter(p => p.verified), pend = pays.filter(p => !p.verified);
+    const months = M.map((m, i) => { const mm = ok.filter(p => +p.date.slice(5, 7) === i + 1); const proj = mm.filter(p => p.kind === 'Proyecto').reduce((a, p) => a + p.amount, 0), ren = mm.filter(p => p.kind === 'Renovación').reduce((a, p) => a + p.amount, 0); return { label: m, proj, ren, total: proj + ren }; });
+    const max = Math.max(1, ...months.map(m => m.total));
+    const sum = k => months.reduce((a, m) => a + m[k], 0);
+    const active = months.filter(m => m.total > 0).length;
+    // portal
+    const pc = s.clients.find(c => c.id === s.portalClient) || c0;
+    const pServices = s.services.filter(sv => sv.clientId === pc.id).map(sv => { const st = this.svcStatus(sv), n = this.daysLeft(sv.expires), [b, f] = this.pill(st), a = sv.access || {}; const mask = v => v ? (s.portalPass ? v : '••••••••') : '—';
+      return { domain: sv.domain, type: sv.type, expiresText: this.fd(sv.expires), leftText: n < 0 ? 'Venció hace ' + (-n) + ' días' : 'Faltan ' + n + ' días', leftColor: n < 0 ? '#B61C32' : n <= 30 ? '#8A5A0B' : '#6B5A5D', status: st, pillBg: b, pillFg: f, amountText: this.fmt(sv.amount) + ' al año',
+        hasPending: sv.payments.some(p => !p.verified), noPending: !sv.payments.some(p => !p.verified),
+        cpUrl: a.cpanelUrl || '—', cpUser: a.cpanelUser || '—', cpPass: mask(a.cpanelPass), wmUrl: a.webmailUrl || '—', wmUser: a.mailUser || '—', wmPass: mask(a.mailPass), hasAccess: !!(a.cpanelUser || a.mailUser),
+        onUpload: () => this.setState({ payFromPortal: true, payProj: null, paySvc: sv.id, payForm: { amount: String(sv.amount), date: '2026-12-04', method: 'Yape', file: null } }) }; });
+    const pProjects = s.projects.filter(pr => pr.clientId === pc.id).map(pr => { const paid = this.projPaid(pr), saldo = Math.max(0, pr.total - paid), pending = pr.payments.some(p => !p.verified);
+      return { name: pr.name, barW: Math.round(paid / pr.total * 100) + '%', paidText: this.fmt(paid), totalText: this.fmt(pr.total), saldoText: this.fmt(saldo), canUpload: saldo > 0 && !pending, inReview: pending,
+        onUpload: () => this.setState({ payFromPortal: true, paySvc: null, payProj: pr.id, payForm: { amount: String(pr.payments.length ? saldo : pr.total / 2), date: '2026-12-04', method: 'Yape', file: null, concept: pr.payments.length ? 'Saldo final' : 'Adelanto 50%' } }) }; });
+    const pProposals = s.proposals.filter(p => p.clientId === pc.id && p.status !== 'Borrador').map(p => { const [b, f] = this.pill(p.status); return { number: p.number, planName: this.PLANS[p.plan].name, totalText: this.fmt(this.calc(p).total), status: p.status, pillBg: b, pillFg: f, canAccept: p.status === 'Enviada',
+      onAccept: () => { this.setState(st => ({ proposals: st.proposals.map(x => x.id === p.id ? { ...x, status: 'Aceptada' } : x), clientLog: [...st.clientLog, { clientId: p.clientId, iso: '2026-12-04', text: 'Propuesta ' + p.number + ' aceptada desde el portal' }] })); this.updClient(p.clientId, { status: 'Activo' }); this.ensureProject(p); } }; });
+    const portalInvited = s.clientLog.some(l => l.clientId === c0.id && l.text.indexOf('Invitación al portal') === 0);
+    return {
+      showAside: s.view !== 'portal',
+      catalogChips: s.extras.map(x => ({ label: x.name + ' · ' + this.fmt(x.price), onClick: () => this.setState(st => ({ draft: { ...st.draft, lines: [...st.draft.lines, { id: 'l' + Date.now(), desc: x.name, amount: String(x.price) }] } })) })),
+      isCatalogo: s.view === 'catalogo',
+      planCat: Object.keys(s.plansCat).map(k => ({ name: s.plansCat[k].name, priceStr: String(s.plansCat[k].price), itemsText: s.plansCat[k].items.join('\n'),
+        onPrice: e => setPlan(k, { price: this.num(e.target.value) }), onItems: e => setPlan(k, { items: e.target.value.split('\n') }) })),
+      extrasList: s.extras.map(x => ({ ...x, priceStr: String(x.price), onName: e => setExtra(x.id, { name: e.target.value }), onPrice: e => setExtra(x.id, { price: this.num(e.target.value) }), onRemove: () => this.setState(st => ({ extras: st.extras.filter(y => y.id !== x.id) })) })),
+      addExtra: () => this.setState(st => ({ extras: [...st.extras, { id: 'x' + Date.now(), name: '', price: 0 }] })),
+      hostingPriceStr: String(s.hostingPrice), onHostingPrice: e => this.setState({ hostingPrice: this.num(e.target.value) }),
+      isIngresos: s.view === 'ingresos',
+      yearBtns: [2025, 2026].map(y => { const on = s.incomeYear === y; return { label: String(y), bg: on ? '#1F1416' : '#fff', fg: on ? '#fff' : '#5B4A4D', border: on ? '#1F1416' : '#EADFDF', onClick: () => this.setState({ incomeYear: y }) }; }),
+      incKpis: [
+        { label: 'Total ' + s.incomeYear, value: this.fmt(sum('total')), sub: 'Cobros verificados' },
+        { label: 'Proyectos', value: this.fmt(sum('proj')), sub: ok.filter(p => p.kind === 'Proyecto').length + ' cobros' },
+        { label: 'Renovaciones', value: this.fmt(sum('ren')), sub: ok.filter(p => p.kind === 'Renovación').length + ' pagos' },
+        { label: 'Por verificar', value: this.fmt(pend.reduce((a, p) => a + p.amount, 0)), sub: pend.length + ' vouchers pendientes' }
+      ],
+      incBars: months.map(m => ({ label: m.label, projH: (m.proj / max * 100) + '%', renH: (m.ren / max * 100) + '%', tip: m.label + ': ' + this.fmt(m.total) })),
+      incRows: months.filter(m => m.total > 0).map(m => ({ label: m.label.charAt(0).toUpperCase() + m.label.slice(1) + ' ' + s.incomeYear, projText: this.fmt(m.proj), renText: this.fmt(m.ren), totalText: this.fmt(m.total) })),
+      noIncome: active === 0, avgText: 'Promedio en meses con ingresos: ' + this.fmt(active ? sum('total') / active : 0),
+      exportCsv: () => {
+        const rows = [['Fecha', 'Tipo', 'Cliente', 'Detalle', 'Método', 'Monto (S/)', 'Estado'], ...pays.sort((a, b) => a.date.localeCompare(b.date)).map(p => [p.date, p.kind, p.client, p.detail, p.method, p.amount, p.verified ? 'Verificado' : 'Por verificar'])];
+        const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'ingresos-trepstom-' + s.incomeYear + '.csv'; a.click();
+        this.notify('Exportado: ingresos-trepstom-' + s.incomeYear + '.csv'); },
+      isPortal: s.view === 'portal', pc: { ...pc, first: pc.name.split(' ')[0] },
+      pServices, hasPServices: pServices.length > 0, pProjects, hasPProjects: pProjects.length > 0, pProposals, hasPProposals: pProposals.length > 0,
+      pManuals: s.manualLib.map(m => ({ name: m.name, onDownload: () => m.url ? window.open(m.url, '_blank') : this.notify('Manual de ejemplo: sube el PDF real en Enviar accesos') })),
+      portalPassLabel: s.portalPass ? 'Ocultar contraseñas' : 'Mostrar contraseñas', togglePortalPass: () => this.setState(st => ({ portalPass: !st.portalPass })),
+      portalBack: () => this.setState({ view: 'cliente', clientId: pc.id, portalPass: false }),
+      viewPortal: () => this.setState({ view: 'portal', portalClient: c0.id }),
+      invitePortal: () => this.openMsg('portal', c0.id, { enlace: 'https://trepstom.com/portal', correo: c0.email || '(registra su correo primero)' }),
+      portalStatus: portalInvited ? 'Invitación enviada' : 'Aún no invitado', portalStatusColor: portalInvited ? '#1E6B3F' : '#8A5A0B'
+    };
+  }
+  svcVals() {
+    const s = this.state;
+    const all = s.services.map(sv => {
+      const c = s.clients.find(x => x.id === sv.clientId) || {};
+      const st = this.svcStatus(sv), n = this.daysLeft(sv.expires), [b, f] = this.pill(st);
+      return { ...sv, access: sv.access || {}, deliveries: sv.deliveries || [], clientName: c.business, contact: c.name, status: st, pillBg: b, pillFg: f,
+        expiresText: this.fd(sv.expires), amountText: this.fmt(sv.amount) + ' / año',
+        leftText: n < 0 ? 'Venció hace ' + (-n) + ' días' : n === 0 ? 'Vence hoy' : 'En ' + n + ' días',
+        leftColor: n < 0 ? '#B61C32' : n <= 30 ? '#8A5A0B' : '#6B5A5D',
+        alertsView: sv.alerts.map(a => ({ ...a, dateText: this.fd(a.date) })), noAlerts: sv.alerts.length === 0,
+        lastAlertText: sv.alerts[0] ? 'Alertado el ' + this.fd(sv.alerts[0].date) : 'Sin alertas enviadas',
+        payText: sv.payments.some(p => !p.verified) ? 'Pago por verificar' : sv.payments.length + ' pagos verificados',
+        payColor: sv.payments.some(p => !p.verified) ? '#8A5A0B' : '#6B5A5D',
+        onOpen: () => this.setState({ view: 'dominio', svcId: sv.id }),
+        onAlert: e => { e.stopPropagation(); this.openAlert(sv.id); } };
+    });
+    const tabs = { 'Por vencer': x => x.status === 'Por vencer', 'Vencidos': x => x.status === 'Vencido', 'Todos': () => true };
+    const svcTabs = Object.keys(tabs).map(k => { const on = s.svcFilter === k; return { label: k, count: all.filter(tabs[k]).length, bg: on ? '#1F1416' : '#fff', fg: on ? '#fff' : '#5B4A4D', border: on ? '#1F1416' : '#EADFDF', onClick: () => this.setState({ svcFilter: k }) }; });
+    const svcList = all.filter(tabs[s.svcFilter]).sort((a, b) => a.expires.localeCompare(b.expires));
+    const sv = all.find(x => x.id === s.svcId) || all[0];
+    const payments = sv.payments.map(p => { const [b, f] = this.pill(p.verified ? 'Verificado' : 'Por verificar'); return { ...p,
+      amountText: this.fmt(p.amount), dateText: this.fd(p.date), statusLabel: p.verified ? 'Verificado' : 'Por verificar', pillBg: b, pillFg: f, canVerify: !p.verified,
+      onView: () => this.setState({ voucherView: { ...p.voucher, period: p.period } }),
+      onVerify: () => { this.updSvc(sv.id, x => ({ ...x, expires: p.newExpires && p.newExpires > x.expires ? p.newExpires : x.expires, payments: x.payments.map(y => y.id === p.id ? { ...y, verified: true } : y) })); this.notify('Pago verificado' + (p.newExpires ? ' · vence el ' + this.fd(p.newExpires) : '')); } }; });
+    const alertSv = s.services.find(x => x.id === s.alertSvc), alertC = alertSv ? s.clients.find(x => x.id === alertSv.clientId) : null;
+    const paySv = s.services.find(x => x.id === s.paySvc), pf = s.payForm || {};
+    const vv = s.voucherView || {};
+    const curServices = all.filter(x => x.clientId === s.clientId);
+    return {
+      isDominios: s.view === 'dominios', isDominio: s.view === 'dominio', expiringCount: all.filter(x => x.status !== 'Vigente').length,
+      svcTabs, svcList, noSvc: svcList.length === 0, sv, payments, noPayments: payments.length === 0,
+      curServices, hasCurServices: curServices.length > 0,
+      backToDominios: () => this.setState({ view: 'dominios' }),
+      svcClient: () => this.openClient(sv.clientId),
+      alertCurrent: () => this.openAlert(sv.id),
+      alertOpen: !!alertSv, alertTitle: alertSv ? alertSv.domain : '', alertTo: alertC ? alertC.email + ' · ' + alertC.phone : '',
+      alertText: s.alertText, alertMail: s.alertMail, alertWa: s.alertWa,
+      onAlertText: e => this.setState({ alertText: e.target.value }),
+      onAlertMail: e => this.setState({ alertMail: e.target.checked }), onAlertWa: e => this.setState({ alertWa: e.target.checked }),
+      closeAlert: () => this.setState({ alertSvc: null }),
+      sendAlert: () => {
+        if (!s.alertMail && !s.alertWa) { this.notify('Elige al menos un canal'); return; }
+        if (s.alertWa) window.open('https://wa.me/' + alertC.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(s.alertText), '_blank');
+        const ch = s.alertMail && s.alertWa ? 'Correo y WhatsApp' : s.alertMail ? 'Correo' : 'WhatsApp';
+        this.updSvc(alertSv.id, x => ({ ...x, alerts: [{ date: '2026-12-04', channels: ch }, ...x.alerts] }));
+        this.setState({ alertSvc: null }); this.notify('Alerta enviada a ' + alertC.name + ' por ' + ch.toLowerCase());
+      },
+      openPay: () => this.setState({ payFromPortal: false, payProj: null, paySvc: sv.id, payForm: { amount: String(sv.amount), date: '2026-12-04', method: 'Yape', file: null } }),
+      payOpen: !!paySv || !!s.payProj, isProjPay: !!s.payProj, payTitle: s.payFromPortal ? 'Subir voucher de pago' : s.payProj ? 'Registrar cobro del proyecto' : 'Registrar pago de renovación', payPeriod: paySv ? 'Periodo: ' + this.fd(paySv.expires) + ' – ' + this.fd(this.addYear(paySv.expires)) : (() => { const pp = s.projects.find(x => x.id === s.payProj); return pp ? pp.name + ' · ' + (s.clients.find(c => c.id === pp.clientId) || {}).business : ''; })(),
+      pf, payFileName: pf.file ? pf.file.name : 'Ningún archivo seleccionado', payHasFile: !!pf.file,
+      onPayAmount: e => { const v = e.target.value; this.setState(st => ({ payForm: { ...st.payForm, amount: v } })); },
+      onPayDate: e => { const v = e.target.value; this.setState(st => ({ payForm: { ...st.payForm, date: v } })); },
+      onPayMethod: e => { const v = e.target.value; this.setState(st => ({ payForm: { ...st.payForm, method: v } })); },
+      onPayFile: e => { const f = e.target.files && e.target.files[0]; if (!f) return; this.setState(st => ({ payForm: { ...st.payForm, file: { name: f.name, url: URL.createObjectURL(f), isImage: f.type.startsWith('image/') } } })); },
+      closePay: () => this.setState({ paySvc: null, payProj: null, payFromPortal: false }),
+      savePay: () => {
+        if (!pf.file) { this.notify('Adjunta el voucher del pago'); return; }
+        if (s.payProj) { const pay = { id: 'q' + Date.now(), concept: pf.concept || 'Cobro', amount: this.num(pf.amount), date: pf.date || '2026-12-04', method: pf.method, voucher: pf.file, verified: false }; this.setState(st => ({ payProj: null, projects: st.projects.map(x => x.id === st.payProj ? { ...x, payments: [pay, ...x.payments] } : x) })); this.notify(s.payFromPortal ? 'Voucher enviado · Trepstom lo verificará' : 'Cobro registrado · pendiente de verificar'); return; }
+        const newExpires = this.addYear(paySv.expires);
+        const pay = { id: 'y' + Date.now(), period: this.fd(paySv.expires) + ' – ' + this.fd(newExpires), amount: this.num(pf.amount), date: pf.date || '2026-12-04', method: pf.method, voucher: pf.file, verified: false, newExpires };
+        this.updSvc(paySv.id, x => ({ ...x, payments: [pay, ...x.payments] }));
+        this.setState({ paySvc: null }); this.notify(s.payFromPortal ? 'Voucher enviado · Trepstom lo verificará' : 'Pago registrado · pendiente de verificar');
+      },
+      voucherOpen: !!s.voucherView, voucherName: vv.name, voucherPeriod: vv.period, voucherUrl: vv.url,
+      voucherIsImage: !!(vv.url && vv.isImage), voucherImg: vv.url && vv.isImage ? React.createElement('img', { src: vv.url, alt: 'Voucher', style: { width: '100%', maxHeight: '65vh', objectFit: 'contain', borderRadius: 10, background: '#FBF8F7' } }) : null, voucherIsFile: !!(vv.url && !vv.isImage), voucherIsSample: !!s.voucherView && !vv.url,
+      closeVoucher: () => this.setState({ voucherView: null }),
+      acc: sv.access, passType: s.showPass ? 'text' : 'password', passLabel: s.showPass ? 'Ocultar contraseñas' : 'Mostrar contraseñas',
+      togglePass: () => this.setState(st => ({ showPass: !st.showPass })),
+      ...Object.fromEntries(['cpanelUrl', 'cpanelUser', 'cpanelPass', 'webmailUrl', 'mailUser', 'mailPass'].map(k => ['onAcc_' + k, e => { const v = e.target.value; this.updSvc(sv.id, x => ({ ...x, access: { ...(x.access || {}), [k]: v } })); }])),
+      accStatusText: sv.deliveries[0] ? 'Accesos enviados el ' + this.fd(sv.deliveries[0].date) + ' por ' + sv.deliveries[0].channels.toLowerCase() : 'Accesos pendientes de enviar',
+      accStatusColor: sv.deliveries[0] ? '#1E6B3F' : '#8A5A0B',
+      openAccess: () => this.openAccess(sv.id),
+      accOpen: !!s.accessSvc, accTitle: (s.services.find(x => x.id === s.accessSvc) || {}).domain,
+      accTo: (() => { const x = s.services.find(y => y.id === s.accessSvc); const c = x && s.clients.find(y => y.id === x.clientId); return c ? [c.email, c.phone].filter(Boolean).join(' · ') || 'Sin correo ni WhatsApp registrado' : ''; })(),
+      accText: s.accText, accMail: s.accMail, accWa: s.accWa,
+      onAccText: e => this.setState({ accText: e.target.value }),
+      onAccMail: e => this.setState({ accMail: e.target.checked }), onAccWa: e => this.setState({ accWa: e.target.checked }),
+      manualList: s.manualLib.map(m => ({ ...m, checked: !!s.accManuals[m.id], onToggle: e => { const v = e.target.checked; this.setState(st => ({ accManuals: { ...st.accManuals, [m.id]: v } })); } })),
+      onManualFile: e => { const f = e.target.files && e.target.files[0]; if (!f) return; const id = 'm' + Date.now(); this.setState(st => ({ manualLib: [...st.manualLib, { id, name: f.name, url: URL.createObjectURL(f) }], accManuals: { ...st.accManuals, [id]: true } })); },
+      closeAccess: () => this.setState({ accessSvc: null }),
+      sendAccess: () => {
+        const x = s.services.find(y => y.id === s.accessSvc), c = s.clients.find(y => y.id === x.clientId);
+        if (!s.accMail && !s.accWa) { this.notify('Elige al menos un canal'); return; }
+        if (s.accMail && !c.email) { this.notify('El cliente no tiene correo registrado'); return; }
+        if (s.accWa && !c.phone) { this.notify('El cliente no tiene WhatsApp registrado'); return; }
+        const n = s.manualLib.filter(m => s.accManuals[m.id]).length;
+        if (s.accWa) window.open('https://wa.me/' + c.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(s.accText), '_blank');
+        const ch = s.accMail && s.accWa ? 'Correo y WhatsApp' : s.accMail ? 'Correo' : 'WhatsApp';
+        this.updSvc(x.id, y => ({ ...y, deliveries: [{ date: '2026-12-04', channels: ch }, ...(y.deliveries || [])] }));
+        this.setState({ accessSvc: null }); this.notify('Accesos enviados por ' + ch.toLowerCase() + (n ? ' con ' + n + ' manuales' : ''));
+      },
+      noCurServices: curServices.length === 0,
+      assignSvc: () => this.setState({ svcForm: { clientId: s.clientId, domain: '', type: 'Dominio + hosting', expires: '', amount: String(s.hostingPrice) } }),
+      svcFormOpen: !!s.svcForm, sf: s.svcForm || {},
+      onSfDomain: this.sfSet('domain'), onSfType: this.sfSet('type'), onSfExpires: this.sfSet('expires'), onSfAmount: this.sfSet('amount'),
+      onFDomain: this.fSet('domain'), onFType: this.fSet('type'), onFExpires: this.fSet('expires'), onFAmount: this.fSet('amount'),
+      closeSvcForm: () => this.setState({ svcForm: null }),
+      saveSvc: () => { const f = s.svcForm; if (!f.domain.trim() || !f.expires) { this.notify('Completa dominio y vencimiento'); return; }
+        this.setState(st => ({ svcForm: null, services: [...st.services, { id: 's' + Date.now(), domain: f.domain.trim(), type: f.type, clientId: f.clientId, expires: f.expires, amount: this.num(f.amount), alerts: [], payments: [] }] })); this.notify('Dominio asignado'); }
+    };
+  }
+
+  renderVals() {
+    const s = this.state;
+    const newCount = s.inquiries.filter(q => q.status === 'Nueva').length;
+    const inClients = ['clientes', 'cliente', 'propuesta'].includes(s.view);
+    const P = this.perm(), inProj = s.view === 'proyectos' || s.view === 'proyecto';
+    const nav = [
+      { label: 'Inicio', show: true, active: s.view === 'inicio', badge: null, onClick: () => this.setState({ view: 'inicio' }) },
+      { label: 'Clientes', show: P.clientes, active: inClients, badge: null, onClick: () => this.setState({ view: 'clientes' }) },
+      { label: 'Consultas', show: P.clientes, active: s.view === 'consultas', badge: newCount || null, onClick: () => this.setState({ view: 'consultas' }) },
+      { label: 'Proyectos', show: P.finanzas, active: inProj, badge: null, onClick: () => this.setState({ view: 'proyectos' }) },
+      { label: 'Dominio y hosting', show: true, active: s.view === 'dominios' || s.view === 'dominio', badge: s.services.filter(x => this.svcStatus(x) !== 'Vigente').length || null, onClick: () => this.setState({ view: 'dominios' }) },
+      { label: 'Ingresos', show: P.finanzas, active: s.view === 'ingresos', badge: null, onClick: () => this.setState({ view: 'ingresos' }) },
+      { label: 'Catálogo', show: P.propuestas, active: s.view === 'catalogo', badge: null, onClick: () => this.setState({ view: 'catalogo' }) },
+      { label: 'Plantillas', show: P.plantillas, active: s.view === 'plantillas', badge: null, onClick: () => this.setState({ view: 'plantillas' }) },
+      { label: 'Usuarios', show: P.usuarios, active: s.view === 'usuarios', badge: null, onClick: () => this.setState({ view: 'usuarios' }) }
+    ].filter(n => n.show).map(n => ({ ...n, bg: n.active ? '#F6E9EA' : 'transparent', fg: n.active ? '#5E0D20' : '#1F1416' }));
+
+    const term = s.search.trim().toLowerCase();
+    const clientsView = s.clients
+      .filter(c => s.rubro === 'Todos' || c.rubro === s.rubro)
+      .filter(c => !term || [c.name, c.business, c.email].some(v => v.toLowerCase().includes(term)))
+      .map(c => { const [b, f] = this.pill(c.status); return { ...c, pillBg: b, pillFg: f, propCount: s.proposals.filter(p => p.clientId === c.id).length, ...(sv => sv ? { domainText: sv.domain, domainSub: sv.type + ' · vence ' + this.fd(sv.expires), domainColor: this.svcStatus(sv) === 'Vigente' ? '#6B5A5D' : this.svcStatus(sv) === 'Vencido' ? '#B61C32' : '#8A5A0B' } : { domainText: 'Sin asignar', domainSub: '', domainColor: '#6B5A5D' })(s.services.find(x => x.clientId === c.id)), onOpen: () => this.openClient(c.id) }; });
+    const rubroChips = ['Todos', 'Gimnasio', 'Repostería', 'Veterinaria', 'E-commerce', 'Otro'].map(r => {
+      const on = s.rubro === r;
+      return { label: r, bg: on ? '#1F1416' : '#fff', fg: on ? '#fff' : '#5B4A4D', border: on ? '#1F1416' : '#EADFDF', onClick: () => this.setState({ rubro: r }) };
+    });
+
+    const c0 = s.clients.find(c => c.id === s.clientId) || s.clients[0];
+    const [cb, cf] = this.pill(c0.status);
+    const cur = { ...c0, pillBg: cb, pillFg: cf, waLink: this.wa(c0.phone) };
+    const curProposals = s.proposals.filter(p => p.clientId === c0.id).map(p => {
+      const [b, f] = this.pill(p.status);
+      return { ...p, ...(() => { if (p.status !== 'Enviada' || !p.sentIso) return { needsFollow: false }; const last = [p.sentIso, ...(p.followups || []).map(f => f.date)].sort().pop(); const n = -this.daysLeft(last); return { needsFollow: n >= 5, followText: 'Sin respuesta hace ' + n + ' días', onFollow: () => this.openFollow(p) }; })(), planName: this.PLANS[p.plan].name, totalText: this.fmt(this.calc(p).total), pillBg: b, pillFg: f,
+        onStatus: e => { const v = e.target.value; this.setState(st => ({ proposals: st.proposals.map(x => x.id === p.id ? { ...x, status: v, sentIso: v === 'Enviada' && !x.sentIso ? '2026-12-04' : x.sentIso } : x) })); if (v === 'Aceptada') { this.updClient(p.clientId, { status: 'Activo' }); this.ensureProject(p); } },
+        onEdit: () => this.setState({ view: 'propuesta', draft: { ...p, lines: p.lines.map(l => ({ ...l })) } }) };
+    });
+
+    const d = s.draft || { number: '', clientId: c0.id, plan: 'gestion', lines: [], hosting: true, hostingAmount: '', discount: '0', validity: '15', notes: '', date: '' };
+    const dClient = s.clients.find(c => c.id === d.clientId) || c0;
+    const plan = this.PLANS[d.plan];
+    const { sub, disc, total } = this.calc(d);
+    const vu = new Date(2026, 11, 4); vu.setDate(vu.getDate() + this.num(d.validity));
+    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const hostingN = this.num(d.hostingAmount);
+
+    const tabs = { Todas: q => q.status !== 'Archivada', Nuevas: q => q.status === 'Nueva', Respondidas: q => q.status === 'Respondida', Archivadas: q => q.status === 'Archivada' };
+    const inqTabs = Object.keys(tabs).map(k => { const on = s.inqFilter === k; return { label: k, count: s.inquiries.filter(tabs[k]).length, bg: on ? '#1F1416' : '#fff', fg: on ? '#fff' : '#5B4A4D', border: on ? '#1F1416' : '#EADFDF', onClick: () => this.setState({ inqFilter: k }) }; });
+    const filtered = s.inquiries.filter(tabs[s.inqFilter]);
+    const inqList = filtered.map(q => { const sel = q.id === s.inqId; return { ...q, bg: sel ? '#FBF6F6' : '#fff', edge: sel ? '#B61C32' : 'transparent', weight: q.status === 'Nueva' ? 700 : 500, onClick: () => this.selectInq(q.id) }; });
+    const q0 = filtered.find(q => q.id === s.inqId) || filtered[0];
+    let q = {};
+    if (q0) { const [b, f] = this.pill(q0.status); q = { ...q0, business: q0.business || 'Sin negocio indicado', pillBg: b, pillFg: f, waLink: this.wa(q0.phone), canConvert: !q0.clientId, isClient: !!q0.clientId }; }
+
+    const fieldDefs = [['name', 'Nombre de contacto', 'Ej. Rosa Huamán'], ['business', 'Negocio', 'Ej. Dulce Rosa Repostería'], ['email', 'Correo (opcional)', 'correo@negocio.pe'], ['phone', 'WhatsApp (opcional)', '+51 9__ ___ ___']];
+
+    return { ...this.svcVals(), ...this.extraVals(c0), ...this.moreVals(c0),
+      nav, isClientes: s.view === 'clientes', isCliente: s.view === 'cliente', isPropuesta: s.view === 'propuesta', isConsultas: s.view === 'consultas',
+      logout: () => this.notify('Sesión cerrada (Fortify: POST /logout)'),
+      clientCount: s.clients.length, search: s.search, onSearch: e => this.setState({ search: e.target.value }),
+      rubroChips, clientsView, noClients: clientsView.length === 0,
+      openModal: () => this.setState({ modal: true, quick: false, plansCat: this.PLANS0, hostingPrice: 300, incomeYear: 2026, portalClient: null, portalPass: false, payFromPortal: false,
+    extras: [{ id: 'x1', name: 'Catálogo de productos con fotos', price: 250 }, { id: 'x2', name: 'Reservas en línea', price: 400 }, { id: 'x3', name: 'Migración de datos desde Excel', price: 200 }, { id: 'x4', name: 'Capacitación adicional (2 h)', price: 100 }], msg: null, projId: 'pr1', payProj: null, tplId: 'renovacion', asUser: 'u1', inviteForm: null, clientLog: [],
+    projects: [
+      { id: 'pr1', clientId: 'c2', proposalId: 'p2', name: 'Sistema de gestión', total: 1080, status: 'En curso', iso: '2026-10-09', payments: [{ id: 'q1', concept: 'Adelanto 50%', amount: 540, date: '2026-10-10', method: 'Transferencia BCP', voucher: { name: 'bcp-ironbox-adelanto.pdf', url: null }, verified: true }] },
+      { id: 'pr2', clientId: 'c3', proposalId: 'p5', name: 'Presencia web', total: 500, status: 'Entregado', iso: '2026-11-18', payments: [{ id: 'q3', concept: 'Saldo final', amount: 250, date: '2026-12-03', method: 'Yape', voucher: { name: 'yape-patitas-saldo.jpg', url: null }, verified: false }, { id: 'q2', concept: 'Adelanto 50%', amount: 250, date: '2026-11-19', method: 'Yape', voucher: { name: 'yape-patitas-adelanto.jpg', url: null }, verified: true }] }
+    ],
+    templates: [
+      { id: 'renovacion', name: 'Alerta de renovación', desc: 'Dominio y hosting › Alertar', vars: ['nombre', 'negocio', 'dominio', 'vence', 'monto'], text: 'Hola {nombre}, te saluda Trepstom. Te recordamos que el servicio de dominio y hosting de {dominio} vence el {vence}. El monto de renovación anual es {monto}.\n\nUna vez realizado el pago, envíanos tu voucher por este medio o a atencion@trepstom.com para registrar tu renovación.\n\nGracias.' },
+      { id: 'accesos', name: 'Envío de accesos', desc: 'Dominio y hosting › Enviar accesos', vars: ['nombre', 'negocio', 'dominio', 'servicio', 'accesos'], text: 'Hola {nombre}, tu servicio de {servicio} para {dominio} ya está activo. Estos son tus accesos de administración:\n\n{accesos}\n\nTe recomendamos cambiar las contraseñas en tu primer ingreso. Te enviamos los manuales de uso adjuntos.\n\nCualquier duda, escríbenos al +51 998 905 385 o a atencion@trepstom.com.\nTrepstom' },
+      { id: 'seguimiento', name: 'Recordatorio de propuesta', desc: 'Propuestas sin respuesta en 5 días', vars: ['nombre', 'negocio', 'propuesta'], text: 'Hola {nombre}, ¿pudiste revisar la propuesta {propuesta} que preparamos para {negocio}? Si tienes dudas o quieres ajustar algo, coordinamos una llamada corta.\n\nTrepstom' },
+      { id: 'bienvenida', name: 'Bienvenida al proyecto', desc: 'Proyectos › Enviar bienvenida', vars: ['nombre', 'negocio', 'proyecto'], text: 'Hola {nombre}, gracias por confiar en Trepstom. Ya iniciamos el proyecto {proyecto} para {negocio} y te mantendremos al tanto de cada avance.\n\nTrepstom' },
+      { id: 'cobranza', name: 'Cobranza de saldo', desc: 'Proyectos › Cobrar saldo', vars: ['nombre', 'negocio', 'proyecto', 'saldo'], text: 'Hola {nombre}, te escribimos por el proyecto {proyecto} de {negocio}. El saldo pendiente es {saldo}. Cuando realices el pago, envíanos tu voucher por este medio para registrarlo.\n\nGracias, Trepstom' },
+      { id: 'portal', name: 'Invitación al portal', desc: 'Ficha del cliente › Invitar al portal', vars: ['nombre', 'negocio', 'enlace', 'correo'], text: 'Hola {nombre}, ya puedes revisar las propuestas, pagos, accesos y fechas de renovación de {negocio} en tu portal de Trepstom: {enlace}\n\nIngresa con tu correo {correo}. Desde ahí también puedes subir tus vouchers de pago.\n\nTrepstom' }
+    ],
+    users: [
+      { id: 'u1', name: 'Administrador', email: 'atencion@trepstom.com', role: 'Administrador', status: 'Activo' },
+      { id: 'u2', name: 'Valeria Campos', email: 'ventas@trepstom.com', role: 'Ventas', status: 'Activo' },
+      { id: 'u3', name: 'Renzo Díaz', email: 'soporte@trepstom.com', role: 'Soporte', status: 'Activo' }
+    ],
+    perms: {
+      Administrador: { clientes: true, propuestas: true, finanzas: true, contrasenas: true, plantillas: true, usuarios: true },
+      Ventas: { clientes: true, propuestas: true, finanzas: false, contrasenas: false, plantillas: true, usuarios: false },
+      Soporte: { clientes: true, propuestas: false, finanzas: false, contrasenas: true, plantillas: false, usuarios: false }
+    }, form: { ...this.emptyForm } }),
+      openQuick: () => this.setState({ modal: true, quick: true, form: { ...this.emptyForm } }),
+      notQuick: !s.quick, isQuick: s.quick, modalTitle: s.quick ? 'Propuesta para un prospecto' : 'Nuevo cliente', saveLabel: s.quick ? 'Crear y armar propuesta' : 'Guardar cliente',
+      articleRef: this.articleRef,
+      printProposal: () => { const el = this.articleRef.current; if (!el) return; const w = window.open('', '_blank'); if (!w) return;
+        w.document.write('<!doctype html><html><head><title>' + d.number + '</title><base href="' + location.href + '"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet"><style>body{margin:0;padding:24px;font-family:DM Sans,sans-serif;color:#1F1416}article{box-shadow:none!important;border:none!important}</style></head><body>' + el.outerHTML + '</body></html>');
+        w.document.close(); setTimeout(() => w.print(), 700); },
+      goClientes: () => this.setState({ view: 'clientes' }),
+      cur, curProposals, noProposals: curProposals.length === 0,
+      onNotes: e => this.updClient(c0.id, { notes: e.target.value }),
+      newProposal: () => this.setState(st => ({ view: 'propuesta', draft: { id: null, number: 'P-2026-0' + st.seq, clientId: c0.id, plan: c0.rubro === 'E-commerce' ? 'tienda' : 'gestion', lines: [], hosting: true, hostingAmount: String(this.state.hostingPrice), discount: '0', validity: '15', notes: '50% de adelanto para iniciar y 50% a la entrega.', status: 'Borrador', date: '4 dic 2026' } })),
+      d, dClient, plan, planIncludes: plan.items, planPriceText: this.fmt(d.planPrice != null ? d.planPrice : plan.price),
+      backToClient: () => this.setState({ view: 'cliente', clientId: d.clientId, draft: null }),
+      planCards: Object.keys(this.PLANS).map(k => { const on = d.plan === k; return { name: this.PLANS[k].name, priceText: this.fmt(this.PLANS[k].price), border: on ? '#B61C32' : '#EADFDF', bg: on ? '#FBF1F2' : '#fff', onClick: () => this.setDraft({ plan: k, planPrice: this.PLANS[k].price }) }; }),
+      lines: d.lines.map(l => ({ ...l,
+        onDesc: e => { const v = e.target.value; this.setState(st => ({ draft: { ...st.draft, lines: st.draft.lines.map(x => x.id === l.id ? { ...x, desc: v } : x) } })); },
+        onAmount: e => { const v = e.target.value; this.setState(st => ({ draft: { ...st.draft, lines: st.draft.lines.map(x => x.id === l.id ? { ...x, amount: v } : x) } })); },
+        onRemove: () => this.setState(st => ({ draft: { ...st.draft, lines: st.draft.lines.filter(x => x.id !== l.id) } })) })),
+      noLines: d.lines.length === 0,
+      addLine: () => this.setState(st => ({ draft: { ...st.draft, lines: [...st.draft.lines, { id: 'l' + Date.now(), desc: '', amount: '' }] } })),
+      previewLines: d.lines.filter(l => l.desc || this.num(l.amount)).map(l => ({ desc: l.desc || 'Ítem adicional', amountText: this.fmt(this.num(l.amount)) })),
+      toggleHosting: e => this.setDraft({ hosting: e.target.checked }),
+      onHostingAmount: e => this.setDraft({ hostingAmount: e.target.value }),
+      onDiscount: e => this.setDraft({ discount: e.target.value }),
+      onValidity: e => this.setDraft({ validity: e.target.value }),
+      onDNotes: e => this.setDraft({ notes: e.target.value }),
+      validUntil: vu.getDate() + ' ' + meses[vu.getMonth()] + ' ' + vu.getFullYear(),
+      subtotalText: this.fmt(sub), discountText: this.fmt(disc), totalText: this.fmt(total), hasDiscount: disc > 0,
+      hostingText: hostingN ? this.fmt(hostingN) + ' / año' : 'Por definir', hasNotes: !!(d.notes || '').trim(),
+      saveDraft: () => this.saveProposal('Borrador'), sendProposal: () => this.saveProposal('Enviada'),
+      inqTabs, inqList, noInq: inqList.length === 0, hasInq: !!q0, q,
+      replyOpen: s.replyOpen, replyText: s.replyText, showReplyBtn: !s.replyOpen,
+      openReply: () => this.setState({ replyOpen: true, replyText: 'Hola ' + (q0 ? q0.name.split(' ')[0] : '') + ', gracias por escribirnos a Trepstom.\n\n' }),
+      cancelReply: () => this.setState({ replyOpen: false }),
+      onReply: e => this.setState({ replyText: e.target.value }),
+      sendReply: () => { if (!s.replyText.trim()) return; this.updInq(q0.id, { status: 'Respondida', replies: [...q0.replies, { text: s.replyText, date: '4 dic 2026, ahora' }] }); this.setState({ replyOpen: false, replyText: '' }); this.notify('Respuesta enviada a ' + q0.email); },
+      convert: () => { const id = 'c' + Date.now(); this.setState(st => ({ clients: [{ id, name: q0.name, business: q0.business || q0.name, rubro: q0.rubro, email: q0.email, phone: q0.phone, status: 'Prospecto', since: '4 dic 2026', notes: q0.message }, ...st.clients] })); this.updInq(q0.id, { clientId: id }); this.notify(q0.name + ' agregado a clientes'); },
+      viewClient: () => this.openClient(q0.clientId),
+      archiveLabel: q0 && q0.status === 'Archivada' ? 'Restaurar' : 'Archivar',
+      toggleArchive: () => { const arch = q0.status === 'Archivada'; this.updInq(q0.id, { status: arch ? (q0.replies.length ? 'Respondida' : 'Leída') : 'Archivada' }); this.notify(arch ? 'Consulta restaurada' : 'Consulta archivada'); },
+      modal: s.modal, form: s.form, toast: s.toast,
+      closeModal: () => this.setState({ modal: false }), stop: e => e.stopPropagation(),
+      formFields: fieldDefs.map(([k, label, ph]) => ({ label, ph, value: s.form[k], onChange: e => { const v = e.target.value; this.setState(st => ({ form: { ...st.form, [k]: v } })); } })),
+      onFormRubro: e => { const v = e.target.value; this.setState(st => ({ form: { ...st.form, rubro: v } })); },
+      saveClient: () => { const f = s.form;
+        if (s.quick) { if (!f.name.trim() || !f.business.trim()) { this.notify('Completa nombre y negocio'); return; }
+          const id = 'c' + Date.now(); const { domain, type, expires, amount, ...cf } = f;
+          this.setState(st => ({ modal: false, clients: [{ id, ...cf, status: 'Prospecto', since: '4 dic 2026', notes: '' }, ...st.clients], view: 'propuesta', clientId: id,
+            draft: { id: null, number: 'P-2026-0' + st.seq, clientId: id, plan: f.rubro === 'E-commerce' ? 'tienda' : 'gestion', lines: [], hosting: true, hostingAmount: String(this.state.hostingPrice), discount: '0', validity: '15', notes: '50% de adelanto para iniciar y 50% a la entrega.', status: 'Borrador', date: '4 dic 2026' } }));
+          return; }
+        if (!f.name.trim() || !f.business.trim() || !f.domain.trim() || !f.expires) { this.notify('Completa nombre, negocio, dominio y vencimiento'); return; } const id = 'c' + Date.now(); const { domain, type, expires, amount, ...cf } = f; this.setState(st => ({ modal: false, clients: [{ id, ...cf, status: 'Activo', since: '4 dic 2026', notes: '' }, ...st.clients], services: [...st.services, { id: 's' + Date.now(), domain: domain.trim(), type, clientId: id, expires, amount: this.num(amount), alerts: [], payments: [] }] })); this.notify('Cliente creado con ' + domain.trim()); }
+    };
+  }
+}
+</script>
+</body>
+</html>

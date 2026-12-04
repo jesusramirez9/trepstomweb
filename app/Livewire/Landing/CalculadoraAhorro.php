@@ -2,10 +2,9 @@
 
 namespace App\Livewire\Landing;
 
-use App\LeadOrigen;
 use App\Livewire\Concerns\LimitaIntentos;
 use App\Mail\NuevoLead;
-use App\Models\Lead;
+use App\Services\InquiryIntake;
 use App\Services\NotificadorLanding;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -63,7 +62,7 @@ class CalculadoraAhorro extends Component
         return $this->horasAlMes() * 12 * $this->costoHora;
     }
 
-    public function desbloquear(NotificadorLanding $notificador): void
+    public function desbloquear(NotificadorLanding $notificador, InquiryIntake $intake): void
     {
         $this->validate();
 
@@ -71,20 +70,15 @@ class CalculadoraAhorro extends Component
             return;
         }
 
-        $lead = Lead::create([
-            'origen' => LeadOrigen::Calculadora,
-            'email' => $this->email,
-            'ip' => request()->ip(),
-            'meta' => [
-                'personas' => $this->personas,
-                'horas_por_semana' => $this->horas,
-                'costo_hora' => $this->costoHora,
-                'horas_al_mes' => $this->horasAlMes(),
-                'ahorro_anual' => $this->ahorroAnual(),
-            ],
-        ]);
+        $inquiry = $intake->fromCalculator($this->email, [
+            'personas' => $this->personas,
+            'horas_por_semana' => $this->horas,
+            'costo_hora' => $this->costoHora,
+            'horas_al_mes' => $this->horasAlMes(),
+            'ahorro_anual' => $this->ahorroAnual(),
+        ], request()->ip());
 
-        $notificador->enviar(new NuevoLead($lead));
+        $notificador->enviar(new NuevoLead($inquiry));
 
         $this->desbloqueado = true;
     }
