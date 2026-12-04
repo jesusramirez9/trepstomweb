@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6fe3bcd78ed0c7d9836e4b95157f6218",
+    "content-hash": "a2a9e4f1102420ad9f1bd0072f55ec9d",
     "packages": [
         {
             "name": "archtechx/enums",
@@ -13409,7 +13409,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.3"
+        "php": "^8.4"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

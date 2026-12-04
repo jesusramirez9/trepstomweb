@@ -3,7 +3,7 @@
         'name' => 'laravel/blank-livewire-starter-kit',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'c394367d0df64f665f48cc3d042baf04ae6ced7f',
+        'reference' => '346e0f6924662b4a767190c54b993626a3a32710',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -703,7 +703,7 @@
         'laravel/blank-livewire-starter-kit' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'c394367d0df64f665f48cc3d042baf04ae6ced7f',
+            'reference' => '346e0f6924662b4a767190c54b993626a3a32710',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
