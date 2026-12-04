@@ -8,7 +8,7 @@
 >
     <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-6 px-[18px] py-3.5 md:px-6">
         <a href="#inicio" class="flex">
-            <img src="{{ asset('images/trepstom-horizontal.svg') }}" alt="Trepstom" class="block h-[30px] w-auto">
+            <img src="{{ asset('images/trepstom-horizontal.svg') }}" alt="Trepstom" width="139" height="30" class="block h-[30px] w-auto">
         </a>
 
         {{-- Móvil y tablet --}}

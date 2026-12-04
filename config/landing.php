@@ -14,6 +14,32 @@ return [
 
     'mostrar_planes' => (bool) env('LANDING_MOSTRAR_PLANES', true),
 
+    /*
+    | SEO de la landing: título y descripción que muestran Google y Bing,
+    | imagen al compartir el enlace (WhatsApp, Facebook, LinkedIn) y datos
+    | de la empresa para los resultados enriquecidos.
+    */
+    'seo' => [
+        'titulo' => 'Trepstom | Software a la medida y automatización para negocios en Perú',
+        'descripcion' => 'Trepstom crea software a la medida y automatización para gimnasios, reposterías, veterinarias, tiendas en línea y pymes en Perú. Pide tu diagnóstico gratis.',
+        'imagen' => 'images/og-trepstom.png',
+        'logo' => 'images/icon-512.png',
+        'pais' => 'PE',
+        'idioma' => 'es-PE',
+
+        /*
+        | Perfiles oficiales separados por coma (Facebook, Instagram, LinkedIn...).
+        | Google los usa para relacionarlos con Trepstom.
+        */
+        'redes' => array_values(array_filter(array_map('trim', explode(',', (string) env('SEO_REDES', ''))))),
+
+        /*
+        | Códigos de verificación de Google Search Console y Bing Webmaster Tools.
+        */
+        'google_verificacion' => env('SEO_GOOGLE_VERIFICACION'),
+        'bing_verificacion' => env('SEO_BING_VERIFICACION'),
+    ],
+
     'email_notificaciones' => env('LANDING_EMAIL_NOTIFICACIONES', 'atencion@trepstom.com'),
 
     'email_copia' => env('LANDING_EMAIL_COPIA', 'jramg1295@gmail.com'),

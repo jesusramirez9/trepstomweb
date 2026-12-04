@@ -1,4 +1,4 @@
-<x-layouts::landing>
+<x-layouts::landing :title="$seo['titulo']" :description="$seo['descripcion']" :image="asset($seo['imagen'])" :schema="$schema">
     <x-landing.header :enlaces="$enlaces" />
 
     <main>

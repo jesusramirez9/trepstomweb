@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ProposalPdfController;
 use App\Http\Controllers\Admin\RevenueExportController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\SeoController;
 use App\Livewire\Admin\Catalog;
 use App\Livewire\Admin\Clients\Index as ClientsIndex;
 use App\Livewire\Admin\Clients\Show as ClientsShow;
@@ -24,6 +25,8 @@ use App\Livewire\Portal\ResetPassword as PortalResetPassword;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', LandingController::class)->name('home');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 
 /*
 | Panel de administración: Fortify (guard web) + permisos de Spatie por módulo.

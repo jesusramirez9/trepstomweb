@@ -1,0 +1,15 @@
+{
+    "name": "Trepstom · Software y automatización",
+    "short_name": "Trepstom",
+    "description": "Software a la medida y automatización para negocios en Perú.",
+    "lang": "es-PE",
+    "start_url": "/",
+    "display": "browser",
+    "background_color": "#FBF8F7",
+    "theme_color": "#B61C32",
+    "icons": [
+        { "src": "/images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/images/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

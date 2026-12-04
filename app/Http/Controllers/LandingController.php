@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LandingSchema;
 use Illuminate\Contracts\View\View;
 
 class LandingController extends Controller
@@ -16,6 +17,8 @@ class LandingController extends Controller
         $contacto = $landing['contacto'];
 
         return view('landing', [
+            'seo' => $landing['seo'],
+            'schema' => app(LandingSchema::class)->build($landing, route('home')),
             'mostrarPlanes' => $mostrarPlanes,
             'enlaces' => $this->enlacesDeNavegacion($mostrarPlanes),
             'servicios' => $landing['servicios'],
