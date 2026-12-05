@@ -15,13 +15,13 @@ class CatalogSeeder extends Seeder
     public function run(): void
     {
         $plans = [
-            'web' => ['Presencia web', 500, ['Web o landing page a medida', 'Formulario y botón de WhatsApp', 'Diseño adaptado a celulares', 'Configuración de dominio y hosting']],
-            'gestion' => ['Sistema de gestión', 1200, ['Clientes, citas o membresías', 'Cobros y recordatorios automáticos', 'Inventario y reportes', 'Capacitación a tu equipo']],
-            'tienda' => ['Tienda en línea', 2300, ['Catálogo y carrito de compras', 'Pasarela de pagos', 'Inventario sincronizado', 'Notificaciones de pedido y envío']],
+            'web' => ['Presencia web', 500, 'Una web profesional para que sus clientes lo encuentren, conozcan sus servicios y le escriban directamente por WhatsApp.', ['Web o landing page a medida', 'Formulario y botón de WhatsApp', 'Diseño adaptado a celulares', 'Configuración de dominio y hosting']],
+            'gestion' => ['Sistema de gestión', 1200, 'Un sistema a la medida para ordenar clientes, pedidos y cobros, con recordatorios automáticos y reportes para tomar decisiones.', ['Clientes, citas o membresías', 'Cobros y recordatorios automáticos', 'Inventario y reportes', 'Capacitación a tu equipo']],
+            'tienda' => ['Tienda en línea', 2300, 'Una tienda en línea propia para vender las 24 horas, con pagos seguros e inventario sincronizado.', ['Catálogo y carrito de compras', 'Pasarela de pagos', 'Inventario sincronizado', 'Notificaciones de pedido y envío']],
         ];
 
-        foreach ($plans as $key => [$name, $price, $items]) {
-            CatalogPlan::query()->updateOrCreate(['key' => $key], ['name' => $name, 'price' => $price, 'items' => $items]);
+        foreach ($plans as $key => [$name, $price, $description, $items]) {
+            CatalogPlan::query()->updateOrCreate(['key' => $key], ['name' => $name, 'description' => $description, 'price' => $price, 'items' => $items]);
         }
 
         $extras = [

@@ -12,12 +12,13 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property string $key
  * @property string $name
+ * @property string|null $description
  * @property float $price
  * @property list<string> $items
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['key', 'name', 'price', 'items'])]
+#[Fillable(['key', 'name', 'description', 'price', 'items'])]
 class CatalogPlan extends Model
 {
     /** @use HasFactory<CatalogPlanFactory> */

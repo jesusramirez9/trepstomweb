@@ -8,6 +8,9 @@
         @foreach ($plans as $id => $plan)
             <div wire:key="plan-{{ $id }}" class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-[22px]">
                 <h2 class="m-0 font-display text-lg font-semibold">{{ $plan['name'] }}</h2>
+                <x-admin.field label="Descripción (documento de propuesta)" name="plans.{{ $id }}.description">
+                    <x-admin.textarea wire:model.blur="plans.{{ $id }}.description" rows="3" class="py-2.5 leading-[1.6]" />
+                </x-admin.field>
                 <x-admin.field label="Precio (S/)" name="plans.{{ $id }}.price">
                     <x-admin.input wire:model.blur="plans.{{ $id }}.price" inputmode="numeric" class="py-2.5 font-display text-xl font-semibold text-brand-red" />
                 </x-admin.field>
@@ -44,6 +47,39 @@
                 <x-admin.input wire:model.blur="hostingPrice" inputmode="numeric" class="py-2.5" />
             </x-admin.field>
             <span class="text-[13px] text-muted">Se usa al asignar un dominio nuevo y en el bloque de hosting de las propuestas.</span>
+        </div>
+    </div>
+
+    <div class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-[22px]">
+        <div class="flex flex-col gap-0.5">
+            <h2 class="m-0 font-display text-lg font-semibold">Documento de propuesta</h2>
+            <span class="text-[13px] text-muted">Textos del PDF que se descarga y se adjunta al enviar la propuesta.</span>
+        </div>
+        <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-4">
+            <div class="flex flex-col gap-3">
+                <x-admin.checkbox wire:model.live="document.showLetter" label="Incluir carta de presentación" />
+                <x-admin.field label="Nota de IGV bajo el total" name="document.igvNote">
+                    <x-admin.select wire:model.live="document.igvNote">
+                        @foreach (\App\ProposalIgvNote::cases() as $note)
+                            <option value="{{ $note->value }}">{{ $note->label() }}</option>
+                        @endforeach
+                    </x-admin.select>
+                </x-admin.field>
+                <x-admin.field label="Firmante" name="document.signerName">
+                    <x-admin.input wire:model.blur="document.signerName" class="py-2.5" />
+                </x-admin.field>
+                <x-admin.field label="Cargo del firmante" name="document.signerRole">
+                    <x-admin.input wire:model.blur="document.signerRole" class="py-2.5" />
+                </x-admin.field>
+            </div>
+            <div class="flex flex-col gap-3">
+                <x-admin.field label="Yape / Plin" name="document.yapeText">
+                    <x-admin.input wire:model.blur="document.yapeText" class="py-2.5" />
+                </x-admin.field>
+                <x-admin.field label="Transferencia bancaria (una línea por dato)" name="document.bankText">
+                    <x-admin.textarea wire:model.blur="document.bankText" rows="4" class="py-2.5 leading-[1.6]" />
+                </x-admin.field>
+            </div>
         </div>
     </div>
 </section>

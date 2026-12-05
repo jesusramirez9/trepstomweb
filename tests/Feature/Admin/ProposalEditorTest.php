@@ -12,7 +12,7 @@ use App\Models\Client;
 use App\Models\Proposal;
 use App\Models\User;
 use App\ProposalStatus;
-use App\Services\ProposalPdf;
+use App\Services\ProposalDocument;
 use App\Services\ProposalWorkflow;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -92,9 +92,9 @@ class ProposalEditorTest extends TestCase
         Mail::assertQueued(PropuestaEnviada::class, function (PropuestaEnviada $mail) use ($proposal): bool {
             return $mail->hasTo('rosa@example.com')
                 && $mail->proposal->is($proposal)
-                && $mail->attachments()[0]->as === 'Propuesta '.$proposal->number.' - Trepstom.pdf'
+                && $mail->attachments()[0]->as === app(ProposalDocument::class)->filename($proposal)
                 && $mail->attachments()[0]->mime === 'application/pdf'
-                && str_starts_with(app(ProposalPdf::class)->render($proposal), '%PDF');
+                && str_starts_with(app(ProposalDocument::class)->pdf($proposal)->output(), '%PDF');
         });
     }
 
@@ -130,7 +130,7 @@ class ProposalEditorTest extends TestCase
         $this->actingAs($this->seller)
             ->get(route('admin.proposals.pdf', $proposal))
             ->assertOk()
-            ->assertDownload('Propuesta '.$proposal->number.' - Trepstom.pdf');
+            ->assertDownload(app(ProposalDocument::class)->filename($proposal));
     }
 
     public function test_support_cannot_open_the_editor(): void

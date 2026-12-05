@@ -138,4 +138,33 @@ class ClientPortalTest extends TestCase
 
         $this->assertSame(ProposalStatus::Enviada, $proposal->fresh()?->status);
     }
+
+    public function test_a_client_downloads_the_pdf_of_its_sent_proposal(): void
+    {
+        $clientUser = ClientUser::factory()->create();
+        $proposal = Proposal::factory()->sent()->for($clientUser->client)->create();
+
+        Livewire::actingAs($clientUser, 'client')->test(Dashboard::class)->assertSee(route('portal.proposals.pdf', $proposal));
+
+        $this->actingAs($clientUser, 'client')
+            ->get(route('portal.proposals.pdf', $proposal))
+            ->assertOk()
+            ->assertDownload();
+    }
+
+    public function test_a_client_cannot_download_another_clients_proposal_or_a_draft(): void
+    {
+        $clientUser = ClientUser::factory()->create();
+        $otherClientsProposal = Proposal::factory()->sent()->create();
+        $draft = Proposal::factory()->for($clientUser->client)->create();
+
+        $this->actingAs($clientUser, 'client')->get(route('portal.proposals.pdf', $otherClientsProposal))->assertForbidden();
+        $this->actingAs($clientUser, 'client')->get(route('portal.proposals.pdf', $draft))->assertForbidden();
+    }
+
+    public function test_guests_are_sent_to_the_portal_login_to_download_a_proposal(): void
+    {
+        $this->get(route('portal.proposals.pdf', Proposal::factory()->sent()->create()))
+            ->assertRedirect(route('portal.login'));
+    }
 }

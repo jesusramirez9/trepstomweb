@@ -20,6 +20,7 @@ class CatalogPlanFactory extends Factory
         return [
             'key' => fake()->unique()->slug(1),
             'name' => fake()->words(2, true),
+            'description' => fake()->sentence(),
             'price' => fake()->randomElement([500, 1200, 2300]),
             'items' => fake()->sentences(4),
         ];

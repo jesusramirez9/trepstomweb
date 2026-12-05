@@ -51,6 +51,14 @@ class Formato
         return self::WEEKDAYS[$date->dayOfWeek].' '.$date->day.' de '.self::MONTHS_LONG[$date->month - 1].' de '.$date->year;
     }
 
+    /**
+     * "4 de diciembre de 2026" (documentos formales).
+     */
+    public static function fullDate(CarbonInterface $date): string
+    {
+        return $date->copy()->locale('es')->translatedFormat('j \d\e F \d\e Y');
+    }
+
     public static function monthShort(int $month): string
     {
         return self::MONTHS_SHORT[$month - 1];

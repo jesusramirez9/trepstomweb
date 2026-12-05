@@ -4,7 +4,7 @@ namespace App\Mail;
 
 use App\Models\Proposal;
 use App\Services\Formato;
-use App\Services\ProposalPdf;
+use App\Services\ProposalDocument;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -50,10 +50,10 @@ class PropuestaEnviada extends Mailable implements ShouldQueue
      */
     public function attachments(): array
     {
-        $pdf = app(ProposalPdf::class);
+        $document = app(ProposalDocument::class);
 
         return [
-            Attachment::fromData(fn (): string => $pdf->render($this->proposal), $pdf->filename($this->proposal))
+            Attachment::fromData(fn (): string => $document->pdf($this->proposal)->output(), $document->filename($this->proposal))
                 ->withMime('application/pdf'),
         ];
     }

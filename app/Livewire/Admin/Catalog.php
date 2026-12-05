@@ -7,7 +7,9 @@ use App\Livewire\Concerns\RequiereMiembroDelEquipo;
 use App\Models\CatalogExtra;
 use App\Models\CatalogPlan;
 use App\Models\Setting;
+use App\ProposalIgvNote;
 use Illuminate\Contracts\View\View;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -23,7 +25,7 @@ class Catalog extends Component
     use RequiereMiembroDelEquipo;
 
     /**
-     * @var array<int, array{name: string, price: string, items: string}>
+     * @var array<int, array{name: string, description: string, price: string, items: string}>
      */
     public array $plans = [];
 
@@ -34,6 +36,13 @@ class Catalog extends Component
 
     public string $hostingPrice = '';
 
+    /**
+     * Ajustes del documento de propuesta (PDF).
+     *
+     * @var array{showLetter: bool, igvNote: string, signerName: string, signerRole: string, yapeText: string, bankText: string}
+     */
+    public array $document = ['showLetter' => true, 'igvNote' => '', 'signerName' => '', 'signerRole' => '', 'yapeText' => '', 'bankText' => ''];
+
     public function mount(): void
     {
         $this->ensureCanManage();
@@ -41,6 +50,7 @@ class Catalog extends Component
         foreach (CatalogPlan::query()->orderBy('price')->get() as $plan) {
             $this->plans[$plan->id] = [
                 'name' => $plan->name,
+                'description' => (string) $plan->description,
                 'price' => (string) (int) $plan->price,
                 'items' => implode("\n", $plan->items),
             ];
@@ -48,6 +58,9 @@ class Catalog extends Component
 
         $this->loadExtras();
         $this->hostingPrice = (string) (int) Setting::hostingDefaultPrice();
+
+        $settings = Setting::proposalDocument();
+        $this->document = [...$settings, 'igvNote' => $settings['igvNote']->value];
     }
 
     public function updated(string $property): void
@@ -60,6 +73,7 @@ class Catalog extends Component
             'plans' => $this->savePlan((int) ($parts[1] ?? 0)),
             'extras' => $this->saveExtra((int) ($parts[1] ?? 0)),
             'hostingPrice' => $this->saveHostingPrice(),
+            'document' => $this->saveDocumentSetting($parts[1] ?? ''),
             default => null,
         };
     }
@@ -97,13 +111,16 @@ class Catalog extends Component
 
         $this->validate([
             "plans.{$id}.price" => ['required', 'numeric', 'min:0', 'max:1000000'],
+            "plans.{$id}.description" => ['nullable', 'string', 'max:500'],
             "plans.{$id}.items" => ['required', 'string', 'max:3000'],
         ], [], [
+            "plans.{$id}.description" => 'descripción',
             "plans.{$id}.price" => 'precio',
             "plans.{$id}.items" => 'incluye',
         ]);
 
         $plan->update([
+            'description' => trim($this->plans[$id]['description']) ?: null,
             'price' => (float) $this->plans[$id]['price'],
             'items' => $this->linesOf($this->plans[$id]['items']),
         ]);
@@ -136,6 +153,39 @@ class Catalog extends Component
         $this->validate(['hostingPrice' => ['required', 'numeric', 'min:0', 'max:100000']], [], ['hostingPrice' => 'renovación anual']);
 
         Setting::write(Setting::HOSTING_DEFAULT_PRICE, (string) (float) $this->hostingPrice);
+        $this->dispatch('toast', message: 'Catálogo guardado');
+    }
+
+    private function saveDocumentSetting(string $field): void
+    {
+        $rules = [
+            'showLetter' => ['boolean'],
+            'igvNote' => [Rule::enum(ProposalIgvNote::class)],
+            'signerName' => ['required', 'string', 'max:80'],
+            'signerRole' => ['required', 'string', 'max:80'],
+            'yapeText' => ['required', 'string', 'max:200'],
+            'bankText' => ['required', 'string', 'max:500'],
+        ];
+
+        if (! array_key_exists($field, $rules)) {
+            return;
+        }
+
+        $labels = ['showLetter' => 'carta', 'igvNote' => 'nota de IGV', 'signerName' => 'firmante', 'signerRole' => 'cargo', 'yapeText' => 'Yape / Plin', 'bankText' => 'transferencia bancaria'];
+        $this->validate(["document.{$field}" => $rules[$field]], [], ["document.{$field}" => $labels[$field]]);
+
+        $keys = [
+            'showLetter' => Setting::PROPOSAL_SHOW_LETTER,
+            'igvNote' => Setting::PROPOSAL_IGV_NOTE,
+            'signerName' => Setting::PROPOSAL_SIGNER_NAME,
+            'signerRole' => Setting::PROPOSAL_SIGNER_ROLE,
+            'yapeText' => Setting::PROPOSAL_YAPE_TEXT,
+            'bankText' => Setting::PROPOSAL_BANK_TEXT,
+        ];
+
+        $value = $this->document[$field];
+        Setting::write($keys[$field], is_bool($value) ? ($value ? '1' : '0') : trim((string) $value));
+
         $this->dispatch('toast', message: 'Catálogo guardado');
     }
 

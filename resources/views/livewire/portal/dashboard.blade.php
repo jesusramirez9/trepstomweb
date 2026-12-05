@@ -121,6 +121,9 @@
                         </div>
                         <span class="font-display text-lg font-semibold tabular-nums">{{ Formato::money($proposal->total()) }}</span>
                         <x-admin.pill :tone="$proposal->status->tone()">{{ $proposal->status->label() }}</x-admin.pill>
+                        @if (in_array($proposal->status, [ProposalStatus::Enviada, ProposalStatus::Aceptada], true))
+                            <a href="{{ $preview ? route('admin.proposals.pdf', $proposal) : route('portal.proposals.pdf', $proposal) }}" class="font-semibold">Descargar PDF</a>
+                        @endif
                         @if ($proposal->status === ProposalStatus::Enviada)
                             <x-admin.button size="base" wire:click="acceptProposal({{ $proposal->id }})" wire:confirm="¿Aceptas la propuesta {{ $proposal->number }}?" :disabled="$preview">Aceptar propuesta</x-admin.button>
                         @endif

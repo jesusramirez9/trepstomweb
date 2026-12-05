@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ProposalPdfController;
 use App\Http\Controllers\Admin\RevenueExportController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\Portal\ProposalPdfController as PortalProposalPdfController;
 use App\Http\Controllers\SeoController;
 use App\Livewire\Admin\Catalog;
 use App\Livewire\Admin\Clients\Index as ClientsIndex;
@@ -46,7 +47,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (): v
 
     Route::middleware('permission:propuestas.gestionar')->group(function (): void {
         Route::livewire('/clientes/{client}/propuestas/{proposal?}', ProposalEditor::class)->name('proposals.editor');
-        Route::get('/propuestas/{proposal}/pdf', ProposalPdfController::class)->name('proposals.pdf');
+        Route::get('/propuestas/{proposal}/pdf', [ProposalPdfController::class, 'download'])->name('proposals.pdf');
+        Route::get('/propuestas/{proposal}/vista', [ProposalPdfController::class, 'preview'])->name('proposals.preview');
         Route::livewire('/catalogo', Catalog::class)->name('catalog');
     });
 
@@ -80,5 +82,8 @@ Route::prefix('portal')->name('portal.')->group(function (): void {
         Route::livewire('/restablecer/{token}', PortalResetPassword::class)->name('password.reset');
     });
 
-    Route::livewire('/', PortalDashboard::class)->middleware('auth:client')->name('dashboard');
+    Route::middleware('auth:client')->group(function (): void {
+        Route::livewire('/', PortalDashboard::class)->name('dashboard');
+        Route::get('/propuestas/{proposal}/pdf', PortalProposalPdfController::class)->name('proposals.pdf');
+    });
 });

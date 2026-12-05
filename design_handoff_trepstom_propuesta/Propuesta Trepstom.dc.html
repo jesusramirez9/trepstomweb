@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+doc-page:not(:defined){visibility:hidden}
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif;color:#1F1416;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:#B61C32;text-decoration:none}
+a:hover{color:#5E0D20}
+*{box-sizing:border-box}
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+<doc-page size="a4">
+
+<sc-if value="{{ showLetter }}" hint-placeholder-val="{{ true }}">
+<section class="page" id="carta" data-screen-label="01 Carta" style="display:flex;flex-direction:column;background:#fff;font-family:'DM Sans',system-ui,sans-serif;color:#1F1416;font-size:12pt;line-height:1.55">
+  <header style="flex:none;display:flex;justify-content:space-between;align-items:center;gap:8mm;padding:11mm 0 5mm;border-bottom:0.6mm solid #B61C32;margin:0 16mm">
+    <img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:8mm;width:auto">
+    <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:10pt;line-height:1.35;color:#5B4A4D;white-space:nowrap"><span style="font-weight:600;color:#1F1416">Propuesta {{ p.number }}</span><span>{{ p.business }}</span></div>
+  </header>
+  <main style="flex:1 1 auto;padding:12mm 16mm 0;display:flex;flex-direction:column;gap:5mm">
+    <span style="color:#5B4A4D">Lima, {{ p.date }}</span>
+    <div style="display:flex;flex-direction:column;gap:1mm">
+      <span style="font-size:10pt;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Señores</span>
+      <span style="font-family:'Outfit',sans-serif;font-size:18pt;font-weight:600;line-height:1.2">{{ p.business }}</span>
+      <span style="color:#5B4A4D">Atención: {{ p.contact }}</span>
+    </div>
+    <p style="margin:0;text-wrap:pretty">En Trepstom agradecemos la oportunidad de presentarle esta propuesta y el interés en automatizar los procesos de su negocio con nosotros.</p>
+    <p style="margin:0;text-wrap:pretty">Nuestro objetivo es entregarle una herramienta sencilla de usar y hecha a la medida de su operación diaria, que reemplace las tareas repetitivas, los cuadernos y las hojas de cálculo por un sistema que trabaje por usted. Con ella podrá:</p>
+    <ul style="margin:0;padding-left:6mm;display:flex;flex-direction:column;gap:1.5mm">
+      <li>Tener su información ordenada y disponible en todo momento.</li>
+      <li>Automatizar cobros, recordatorios y tareas que hoy hace a mano.</li>
+      <li>Dedicar más tiempo a atender a sus clientes y hacer crecer su negocio.</li>
+    </ul>
+    <p style="margin:0;text-wrap:pretty">En las páginas siguientes encontrará el detalle de la solución, la inversión y las condiciones del servicio. Quedamos atentos a sus comentarios para ajustar lo que sea necesario.</p>
+    <div style="display:flex;flex-direction:column;gap:1mm;margin-top:6mm">
+      <span>Atentamente,</span>
+      <span style="width:55mm;border-bottom:0.3mm solid #1F1416;height:14mm"></span>
+      <span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:13pt">{{ signer }}</span>
+      <span style="color:#5B4A4D">{{ signerRole }}</span>
+      <span style="color:#5B4A4D">atencion@trepstom.com · +51 998 905 385</span>
+    </div>
+  </main>
+  <footer style="flex:none;margin-top:auto;background:#5E0D20;color:#fff;padding:5mm 16mm;display:flex;justify-content:space-between;align-items:center;gap:6mm;font-size:10pt;white-space:nowrap">
+    <span>atencion@trepstom.com</span><span>+51 998 905 385</span><span>trepstom.com</span><span style="font-weight:600">{{ pg1 }}</span>
+  </footer>
+</section>
+</sc-if>
+
+<section class="page" id="nosotros" data-screen-label="02 Nosotros" style="display:flex;flex-direction:column;background:#fff;font-family:'DM Sans',system-ui,sans-serif;color:#1F1416;font-size:12pt;line-height:1.55">
+  <header style="flex:none;display:flex;justify-content:space-between;align-items:center;gap:8mm;padding:11mm 0 5mm;border-bottom:0.6mm solid #B61C32;margin:0 16mm">
+    <img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:8mm;width:auto">
+    <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:10pt;line-height:1.35;color:#5B4A4D;white-space:nowrap"><span style="font-weight:600;color:#1F1416">Propuesta {{ p.number }}</span><span>{{ p.business }}</span></div>
+  </header>
+  <main style="flex:1 1 auto;padding:12mm 16mm 0;display:flex;flex-direction:column;gap:6mm">
+    <div style="display:flex;flex-direction:column;gap:3mm">
+      <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:24pt;font-weight:600;line-height:1.15;color:#5E0D20">¿Quiénes somos?</h1>
+      <p style="margin:0;text-wrap:pretty">Trepstom es una empresa peruana que automatiza procesos de negocios. Diseñamos páginas web, sistemas de gestión y tiendas en línea para que los emprendedores dejen de perder horas en tareas manuales y tengan el control de su negocio desde el celular o la computadora.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3mm">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:16pt;font-weight:600">Rubros con los que trabajamos</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">
+        <div style="border:0.3mm solid #EADFDF;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:1mm"><span style="font-weight:600">Gimnasios</span><span style="font-size:11pt;color:#5B4A4D">Membresías, cobros recurrentes y control de asistencia.</span></div>
+        <div style="border:0.3mm solid #EADFDF;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:1mm"><span style="font-weight:600">Reposterías</span><span style="font-size:11pt;color:#5B4A4D">Catálogo, pedidos con fecha de entrega e inventario de insumos.</span></div>
+        <div style="border:0.3mm solid #EADFDF;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:1mm"><span style="font-weight:600">Veterinarias</span><span style="font-size:11pt;color:#5B4A4D">Historias clínicas, citas y recordatorios de vacunas.</span></div>
+        <div style="border:0.3mm solid #EADFDF;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:1mm"><span style="font-weight:600">E-commerce</span><span style="font-size:11pt;color:#5B4A4D">Tienda en línea, pagos y stock sincronizado.</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3mm">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:16pt;font-weight:600">Cómo trabajamos</h2>
+      <div style="display:flex;flex-direction:column">
+        <div style="display:grid;grid-template-columns:12mm 1fr;gap:4mm;padding:3mm 0;border-top:0.3mm solid #EADFDF"><span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16pt;color:#B61C32">01</span><div style="display:flex;flex-direction:column"><span style="font-weight:600">Diagnóstico</span><span style="font-size:11pt;color:#5B4A4D">Conocemos su proceso actual y definimos qué automatizar primero.</span></div></div>
+        <div style="display:grid;grid-template-columns:12mm 1fr;gap:4mm;padding:3mm 0;border-top:0.3mm solid #EADFDF"><span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16pt;color:#B61C32">02</span><div style="display:flex;flex-direction:column"><span style="font-weight:600">Diseño y desarrollo</span><span style="font-size:11pt;color:#5B4A4D">Construimos la solución y la revisamos con usted en cada avance.</span></div></div>
+        <div style="display:grid;grid-template-columns:12mm 1fr;gap:4mm;padding:3mm 0;border-top:0.3mm solid #EADFDF"><span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16pt;color:#B61C32">03</span><div style="display:flex;flex-direction:column"><span style="font-weight:600">Puesta en marcha</span><span style="font-size:11pt;color:#5B4A4D">Publicamos el sistema, cargamos sus datos y capacitamos a su equipo.</span></div></div>
+        <div style="display:grid;grid-template-columns:12mm 1fr;gap:4mm;padding:3mm 0;border-top:0.3mm solid #EADFDF;border-bottom:0.3mm solid #EADFDF"><span style="font-family:'Outfit',sans-serif;font-weight:600;font-size:16pt;color:#B61C32">04</span><div style="display:flex;flex-direction:column"><span style="font-weight:600">Acompañamiento</span><span style="font-size:11pt;color:#5B4A4D">Soporte, administración de dominio y hosting, y mejoras continuas.</span></div></div>
+      </div>
+    </div>
+  </main>
+  <footer style="flex:none;margin-top:auto;background:#5E0D20;color:#fff;padding:5mm 16mm;display:flex;justify-content:space-between;align-items:center;gap:6mm;font-size:10pt;white-space:nowrap">
+    <span>atencion@trepstom.com</span><span>+51 998 905 385</span><span>trepstom.com</span><span style="font-weight:600">{{ pg2 }}</span>
+  </footer>
+</section>
+
+<section class="page" id="solucion" data-screen-label="03 Solución" style="display:flex;flex-direction:column;background:#fff;font-family:'DM Sans',system-ui,sans-serif;color:#1F1416;font-size:12pt;line-height:1.55">
+  <header style="flex:none;display:flex;justify-content:space-between;align-items:center;gap:8mm;padding:11mm 0 5mm;border-bottom:0.6mm solid #B61C32;margin:0 16mm">
+    <img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:8mm;width:auto">
+    <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:10pt;line-height:1.35;color:#5B4A4D;white-space:nowrap"><span style="font-weight:600;color:#1F1416">Propuesta {{ p.number }}</span><span>{{ p.business }}</span></div>
+  </header>
+  <main style="flex:1 1 auto;padding:12mm 16mm 0;display:flex;flex-direction:column;gap:6mm">
+    <div style="display:flex;flex-direction:column;gap:2mm">
+      <span style="font-size:10pt;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#B61C32">Solución propuesta</span>
+      <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:24pt;font-weight:600;line-height:1.15;color:#5E0D20">{{ p.planName }}</h1>
+      <p style="margin:0;color:#5B4A4D;text-wrap:pretty">{{ p.planDesc }}</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3mm">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:15pt;font-weight:600">Qué incluye</h2>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ p.items }}" as="it" hint-placeholder-count="4">
+          <div style="display:flex;gap:4mm;align-items:baseline;padding:2.5mm 0;border-top:0.3mm solid #EADFDF"><span style="flex:none;width:2.2mm;height:2.2mm;border-radius:50%;background:#B61C32;transform:translateY(-0.4mm)"></span><span>{{ it }}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <sc-if value="{{ hasExtras }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:3mm">
+        <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:15pt;font-weight:600">Adicionales</h2>
+        <div style="display:flex;flex-direction:column">
+          <sc-for list="{{ p.lines }}" as="l" hint-placeholder-count="1">
+            <div style="display:flex;gap:4mm;align-items:baseline;padding:2.5mm 0;border-top:0.3mm solid #EADFDF"><span style="flex:none;width:2.2mm;height:2.2mm;border-radius:50%;background:#5E0D20;transform:translateY(-0.4mm)"></span><span>{{ l.desc }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5mm">
+      <div style="background:#F6E9EA;border-radius:3mm;padding:5mm;display:flex;flex-direction:column;gap:2mm">
+        <span style="font-weight:600;color:#5E0D20">Incluye</span>
+        <ul style="margin:0;padding-left:5mm;font-size:11pt;display:flex;flex-direction:column;gap:1mm">
+          <li>Configuración inicial y carga de datos</li>
+          <li>Capacitación a su equipo</li>
+          <li>Puesta en marcha y acompañamiento</li>
+          <li>Soporte por 3 meses tras la entrega</li>
+        </ul>
+      </div>
+      <div style="border:0.3mm solid #EADFDF;border-radius:3mm;padding:5mm;display:flex;flex-direction:column;gap:2mm">
+        <span style="font-weight:600">No incluye</span>
+        <ul style="margin:0;padding-left:5mm;font-size:11pt;color:#5B4A4D;display:flex;flex-direction:column;gap:1mm">
+          <li>Funciones no descritas en esta propuesta</li>
+          <li>Comisiones de pasarelas de pago</li>
+          <li>Fotografía y redacción de contenidos</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin:0;font-size:11pt;color:#5B4A4D;text-wrap:pretty">Si durante la implementación surgen nuevas necesidades, se evaluarán juntos. Las mejoras menores se realizan sin costo; los desarrollos adicionales se cotizan por separado.</p>
+  </main>
+  <footer style="flex:none;margin-top:auto;background:#5E0D20;color:#fff;padding:5mm 16mm;display:flex;justify-content:space-between;align-items:center;gap:6mm;font-size:10pt;white-space:nowrap">
+    <span>atencion@trepstom.com</span><span>+51 998 905 385</span><span>trepstom.com</span><span style="font-weight:600">{{ pg3 }}</span>
+  </footer>
+</section>
+
+<section class="page" id="inversion" data-screen-label="04 Inversión" style="display:flex;flex-direction:column;background:#fff;font-family:'DM Sans',system-ui,sans-serif;color:#1F1416;font-size:12pt;line-height:1.55">
+  <header style="flex:none;display:flex;justify-content:space-between;align-items:center;gap:8mm;padding:11mm 0 5mm;border-bottom:0.6mm solid #B61C32;margin:0 16mm">
+    <img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:8mm;width:auto">
+    <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:10pt;line-height:1.35;color:#5B4A4D;white-space:nowrap"><span style="font-weight:600;color:#1F1416">Propuesta {{ p.number }}</span><span>{{ p.business }}</span></div>
+  </header>
+  <main style="flex:1 1 auto;padding:12mm 16mm 0;display:flex;flex-direction:column;gap:6mm">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6mm">
+      <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:24pt;font-weight:600;line-height:1.15;color:#5E0D20">Propuesta de inversión</h1>
+      <span style="flex:none;white-space:nowrap;font-size:10pt;color:#5B4A4D;text-align:right">Emitida: {{ p.date }}</span>
+    </div>
+    <div style="display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;gap:6mm;padding:2.5mm 4mm;background:#1F1416;color:#fff;font-size:10pt;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;border-radius:2mm 2mm 0 0"><span>Concepto</span><span>Monto</span></div>
+      <div style="display:flex;justify-content:space-between;gap:6mm;padding:3.5mm 4mm;border-bottom:0.3mm solid #EADFDF"><span style="font-weight:600">{{ p.planName }}</span><span style="font-variant-numeric:tabular-nums;white-space:nowrap">{{ p.planPriceText }}</span></div>
+      <sc-for list="{{ p.lines }}" as="l" hint-placeholder-count="1">
+        <div style="display:flex;justify-content:space-between;gap:6mm;padding:3.5mm 4mm;border-bottom:0.3mm solid #EADFDF"><span>{{ l.desc }}</span><span style="font-variant-numeric:tabular-nums;white-space:nowrap">{{ l.amountText }}</span></div>
+      </sc-for>
+      <div style="align-self:flex-end;width:88mm;display:flex;flex-direction:column;gap:1.5mm;padding:4mm 4mm 0">
+        <div style="display:flex;justify-content:space-between;color:#5B4A4D;white-space:nowrap"><span>Subtotal</span><span style="font-variant-numeric:tabular-nums">{{ p.subtotalText }}</span></div>
+        <sc-if value="{{ p.hasDiscount }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;color:#5B4A4D"><span>Descuento {{ p.discount }}%</span><span style="font-variant-numeric:tabular-nums">− {{ p.discountText }}</span></div></sc-if>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:2mm;border-top:0.4mm solid #1F1416"><span style="font-weight:600">Total inversión</span><span style="font-family:'Outfit',sans-serif;font-size:20pt;font-weight:600;color:#5E0D20;font-variant-numeric:tabular-nums;white-space:nowrap">{{ p.totalText }}</span></div>
+        <sc-if value="{{ hasIgvNote }}" hint-placeholder-val="{{ false }}"><span style="font-size:10pt;color:#5B4A4D;text-align:right">{{ igvNote }}</span></sc-if>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6mm;padding:5mm 6mm;background:#5E0D20;color:#fff;border-radius:3mm">
+      <div style="flex:none;display:flex;flex-direction:column;white-space:nowrap"><span style="font-size:10pt;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85">Inversión única</span><span style="font-family:'Outfit',sans-serif;font-size:22pt;font-weight:600;line-height:1.2">{{ p.totalText }}</span></div>
+      <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap"><span style="font-size:10pt;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85">Propuesta válida hasta</span><span style="font-family:'Outfit',sans-serif;font-size:16pt;font-weight:600;line-height:1.2">{{ p.validUntil }}</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:3mm">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:15pt;font-weight:600">Forma de pago</h2>
+      <div style="display:flex;flex-direction:column">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:6mm;padding:3mm 0;border-top:0.3mm solid #EADFDF"><div style="display:flex;flex-direction:column"><span style="font-weight:600">Primer pago · 50%</span><span style="font-size:11pt;color:#5B4A4D">Al aceptar la propuesta, para iniciar el proyecto</span></div><span style="font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">{{ p.halfText }}</span></div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:6mm;padding:3mm 0;border-top:0.3mm solid #EADFDF;border-bottom:0.3mm solid #EADFDF"><div style="display:flex;flex-direction:column"><span style="font-weight:600">Segundo pago · 50%</span><span style="font-size:11pt;color:#5B4A4D">A la entrega y puesta en marcha</span></div><span style="font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap">{{ p.restText }}</span></div>
+      </div>
+    </div>
+    <sc-if value="{{ p.hasNotes }}" hint-placeholder-val="{{ true }}"><p style="margin:0;font-size:11pt;color:#5B4A4D;white-space:pre-wrap;text-wrap:pretty">{{ p.notes }}</p></sc-if>
+  </main>
+  <footer style="flex:none;margin-top:auto;background:#5E0D20;color:#fff;padding:5mm 16mm;display:flex;justify-content:space-between;align-items:center;gap:6mm;font-size:10pt;white-space:nowrap">
+    <span>atencion@trepstom.com</span><span>+51 998 905 385</span><span>trepstom.com</span><span style="font-weight:600">{{ pg4 }}</span>
+  </footer>
+</section>
+
+<section class="page" id="condiciones" data-screen-label="05 Condiciones" style="display:flex;flex-direction:column;background:#fff;font-family:'DM Sans',system-ui,sans-serif;color:#1F1416;font-size:12pt;line-height:1.55">
+  <header style="flex:none;display:flex;justify-content:space-between;align-items:center;gap:8mm;padding:11mm 0 5mm;border-bottom:0.6mm solid #B61C32;margin:0 16mm">
+    <img src="assets/trepstom-horizontal.svg" alt="Trepstom" style="height:8mm;width:auto">
+    <div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;font-size:10pt;line-height:1.35;color:#5B4A4D;white-space:nowrap"><span style="font-weight:600;color:#1F1416">Propuesta {{ p.number }}</span><span>{{ p.business }}</span></div>
+  </header>
+  <main style="flex:1 1 auto;padding:12mm 16mm 0;display:flex;flex-direction:column;gap:6mm">
+    <sc-if value="{{ p.hosting }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:3mm">
+        <h1 style="margin:0;font-family:'Outfit',sans-serif;font-size:20pt;font-weight:600;line-height:1.15;color:#5E0D20">Renovación anual</h1>
+        <p style="margin:0;text-wrap:pretty">Trepstom administra el dominio y el hosting de su sitio. Se renueva una vez al año desde la fecha de publicación; le avisaremos por correo y WhatsApp antes del vencimiento.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6mm;padding:4mm 5mm;background:#F6E9EA;border-radius:3mm;color:#5E0D20"><span style="font-weight:600">Administración de dominio y hosting</span><span style="font-family:'Outfit',sans-serif;font-size:15pt;font-weight:600;white-space:nowrap">{{ p.hostingText }}</span></div>
+        <ul style="margin:0;padding-left:5mm;font-size:11pt;color:#5B4A4D;display:flex;flex-direction:column;gap:1mm">
+          <li>Dominio propio y certificado de seguridad (https)</li>
+          <li>Cuentas de correo con su dominio y acceso a webmail</li>
+          <li>Accesos de administración y manuales de uso</li>
+        </ul>
+      </div>
+    </sc-if>
+    <div style="display:flex;flex-direction:column;gap:3mm">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:15pt;font-weight:600">Medios de pago</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">
+        <div style="border:0.3mm solid #EADFDF;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:1mm"><span style="font-weight:600">Yape / Plin</span><span style="font-size:11pt;color:#5B4A4D">{{ yapeText }}</span></div>
+        <div style="border:0.3mm solid #EADFDF;border-radius:3mm;padding:4mm 5mm;display:flex;flex-direction:column;gap:1mm"><span style="font-weight:600">Transferencia bancaria</span><span style="font-size:11pt;color:#5B4A4D;white-space:pre-wrap">{{ bankText }}</span></div>
+      </div>
+      <span style="font-size:11pt;color:#5B4A4D">Envíe su voucher por WhatsApp, a atencion@trepstom.com o súbalo en su portal de cliente.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:2mm">
+      <h2 style="margin:0;font-family:'Outfit',sans-serif;font-size:15pt;font-weight:600">Condiciones</h2>
+      <ul style="margin:0;padding-left:5mm;font-size:11pt;display:flex;flex-direction:column;gap:1.5mm;text-wrap:pretty">
+        <li>El proyecto inicia al confirmarse el primer pago.</li>
+        <li>Los plazos dependen de la entrega oportuna de información, fotos y accesos por parte del cliente.</li>
+        <li>El sistema y la información registrada en él son propiedad del cliente.</li>
+      </ul>
+    </div>
+    <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:12mm;padding-bottom:8mm">
+      <div style="display:flex;flex-direction:column;gap:1mm"><span style="height:16mm;border-bottom:0.3mm solid #1F1416"></span><span style="font-weight:600">{{ p.contact }}</span><span style="font-size:10pt;color:#5B4A4D">{{ p.business }} · Aceptación</span></div>
+      <div style="display:flex;flex-direction:column;gap:1mm"><span style="height:16mm;border-bottom:0.3mm solid #1F1416"></span><span style="font-weight:600">{{ signer }}</span><span style="font-size:10pt;color:#5B4A4D">Trepstom</span></div>
+    </div>
+  </main>
+  <footer style="flex:none;background:#5E0D20;color:#fff;padding:5mm 16mm;display:flex;justify-content:space-between;align-items:center;gap:6mm;font-size:10pt;white-space:nowrap">
+    <span>atencion@trepstom.com</span><span>+51 998 905 385</span><span>trepstom.com</span><span style="font-weight:600">{{ pg5 }}</span>
+  </footer>
+</section>
+
+</doc-page>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showLetter&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Documento&quot;},&quot;igvNote&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Sin nota&quot;,&quot;Precios incluyen IGV&quot;,&quot;Precios no incluyen IGV&quot;],&quot;default&quot;:&quot;Sin nota&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Documento&quot;},&quot;signer&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Equipo Trepstom&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Firma&quot;},&quot;signerRole&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Asesoría comercial&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Firma&quot;},&quot;yapeText&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Número: por completar · Titular: Trepstom&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagos&quot;},&quot;bankText&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Banco y cuenta en soles: por completar\nCCI: por completar&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Pagos&quot;}}">
+class Component extends DCLogic {
+  DESC = {
+    'Presencia web': 'Una web profesional para que sus clientes lo encuentren, conozcan sus servicios y le escriban directamente por WhatsApp.',
+    'Sistema de gestión': 'Un sistema a la medida para ordenar clientes, pedidos y cobros, con recordatorios automáticos y reportes para tomar decisiones.',
+    'Tienda en línea': 'Una tienda en línea propia para vender las 24 horas, con pagos seguros e inventario sincronizado.'
+  };
+  SAMPLE = { number: 'P-2026-011', business: 'Dulce Rosa Repostería', contact: 'Rosa Huamán', date: '4 de diciembre de 2026', validUntil: '19 de diciembre de 2026',
+    planName: 'Sistema de gestión', planPrice: 1200, items: ['Clientes, citas o membresías', 'Cobros y recordatorios automáticos', 'Inventario y reportes', 'Capacitación a tu equipo'],
+    lines: [{ desc: 'Catálogo de tortas con fotos', amount: 250 }], discount: 0, hosting: true, hostingAmount: 300, notes: '' };
+  fmt = n => 'S/ ' + Math.round(n).toLocaleString('en-US');
+  data() {
+    try { const q = new URLSearchParams(window.location.search).get('d'); if (q) return { ...this.SAMPLE, ...JSON.parse(decodeURIComponent(escape(atob(q)))) }; } catch (e) {}
+    return this.SAMPLE;
+  }
+  renderVals() {
+    const d = this.data(), showLetter = this.props.showLetter ?? true;
+    const sub = d.planPrice + d.lines.reduce((a, l) => a + (+l.amount || 0), 0);
+    const disc = sub * (+d.discount || 0) / 100, total = sub - disc, half = Math.round(total / 2);
+    const igv = this.props.igvNote ?? 'Sin nota';
+    const n = showLetter ? 5 : 4, pg = i => String(i).padStart(2, '0') + ' / ' + String(n).padStart(2, '0'), o = showLetter ? 0 : -1;
+    return {
+      showLetter, signer: this.props.signer ?? 'Equipo Trepstom', signerRole: this.props.signerRole ?? 'Asesoría comercial',
+      yapeText: this.props.yapeText ?? 'Número: por completar · Titular: Trepstom',
+      bankText: this.props.bankText ?? 'Banco y cuenta en soles: por completar\nCCI: por completar',
+      hasIgvNote: igv !== 'Sin nota', igvNote: igv,
+      hasExtras: d.lines.length > 0,
+      pg1: pg(1), pg2: pg(2 + o), pg3: pg(3 + o), pg4: pg(4 + o), pg5: pg(5 + o),
+      p: { ...d, planDesc: this.DESC[d.planName] || '', planPriceText: this.fmt(d.planPrice),
+        lines: d.lines.map(l => ({ desc: l.desc || 'Ítem adicional', amountText: this.fmt(+l.amount || 0) })),
+        subtotalText: this.fmt(sub), discountText: this.fmt(disc), hasDiscount: disc > 0, totalText: this.fmt(total),
+        halfText: this.fmt(half), restText: this.fmt(total - half),
+        hostingText: d.hostingAmount ? this.fmt(d.hostingAmount) + ' / año' : 'Por definir', hasNotes: !!(d.notes || '').trim() }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -27,6 +27,19 @@ class ProposalPolicy
         return $user->canAccess(AdminPermission::PropuestasGestionar);
     }
 
+    /**
+     * Descargar el PDF: en el portal, solo las propuestas enviadas o aceptadas del propio cliente.
+     */
+    public function downloadPdf(User|ClientUser $user, Proposal $proposal): bool
+    {
+        if ($user instanceof ClientUser) {
+            return $proposal->client_id === $user->client_id
+                && in_array($proposal->status, [ProposalStatus::Enviada, ProposalStatus::Aceptada], true);
+        }
+
+        return $user->canAccess(AdminPermission::PropuestasGestionar);
+    }
+
     public function create(User $user): bool
     {
         return $user->canAccess(AdminPermission::PropuestasGestionar);
